@@ -289,7 +289,7 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(loadInitialUser);
   const [isSignInModalOpen, setIsSignInModalOpen] = useState<boolean>(false);
   const [state, setState] = useState<PersistedSpinState>(loadInitialState);
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(true);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<SpinTab>('spin');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [recentOfferIds, setRecentOfferIds] = useState<string[]>([]);
