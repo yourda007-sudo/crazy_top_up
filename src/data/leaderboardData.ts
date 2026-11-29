@@ -1,4 +1,4 @@
-import { LeaderboardEntry } from '../types/spin';
+import type { LeaderboardEntry } from '../types/spin';
 
 export type LeaderboardPeriod = 'weekly' | 'monthly' | 'lifetime';
 

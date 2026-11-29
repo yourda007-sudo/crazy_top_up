@@ -1,4 +1,4 @@
-import {
+import type {
   PaymentNumbersConfig,
   RewardType,
   StoreSupportConfig,

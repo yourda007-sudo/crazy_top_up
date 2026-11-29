@@ -2,7 +2,7 @@ import 'dotenv/config';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import express, { Request, Response } from 'express';
+import express, { type Request, type Response } from 'express';
 import {
   DEFAULT_OFFER_RULES,
   DEFAULT_PAYMENT_NUMBERS,
@@ -4600,6 +4600,7 @@ async function startServer() {
       const excludeFiles = new Set([
         '.env',
         '.env.local',
+        'server.js',
         'crazy-topup-spin.zip',
         'crazy-topup-spin.zip.tmp',
       ]);
