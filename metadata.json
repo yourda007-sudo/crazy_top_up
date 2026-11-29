@@ -1,6 +1,0 @@
-{
-  "name": "ApexTopUp — Spin & Win Offers",
-  "description": "Gaming top-up storefront featuring an interactive Spin & Win wheel, Golden Spin, Scratch Cards, and Mystery Boxes for instant top-up discounts and bonus offers.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
