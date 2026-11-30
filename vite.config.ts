@@ -27,8 +27,8 @@ export default defineConfig(() => {
           name: 'Crazy_top_up (24)',
           short_name: 'CrazyTopUp24',
           description: 'Instant game top-up store & Spin & Win offers for 8 Ball Pool, Free Fire, PUBG Mobile, and Mobile Legends.',
-          theme_color: '#0c1118',
-          background_color: '#0c1118',
+          theme_color: '#2563eb',
+          background_color: '#f5f8ff',
           display: 'standalone',
           start_url: '/',
           scope: '/',
@@ -60,7 +60,7 @@ export default defineConfig(() => {
           clientsClaim: true,
           ignoreURLParametersMatching: [/^v$/],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          navigateFallbackDenylist: [/^\/api\//, /^\/admin\.html$/, /^\/crazy-topup-spin\.zip$/],
+          navigateFallbackDenylist: [/^\/api\//, /^\/admin\.html$/, /^\/brand\.html$/, /^\/uploads\//, /^\/crazy-topup-spin\.zip$/],
           runtimeCaching: [
             {
               urlPattern: /\/api\/public\/feed$/i,

@@ -101,6 +101,76 @@ export const SCRATCH_REWARDS: Array<{
 
 export const TOPUP_GAMES: TopUpGame[] = [
   {
+    id: 'ff-likes',
+    name: 'FF Likes',
+    publisher: 'Free Fire Top-Up',
+    currencyName: 'Likes',
+    uidLabel: 'প্লেয়ার আইডি বসান',
+    uidPlaceholder: 'প্লেয়ার আইডি বসান',
+    accentColor: '#2563eb',
+    active: true,
+  },
+  {
+    id: 'uid-topup',
+    name: 'UID Topup (BD)',
+    publisher: 'Garena Free Fire',
+    currencyName: 'Diamonds',
+    uidLabel: 'এখানে গেমের আইডি কোড দিন',
+    uidPlaceholder: 'এখানে গেমের আইডি কোড দিন',
+    accentColor: '#2563eb',
+    active: true,
+  },
+  {
+    id: 'weekly-monthly',
+    name: 'Weekly/Monthly',
+    publisher: 'Garena Membership',
+    currencyName: 'Membership',
+    uidLabel: 'প্লেয়ার আইডি বসান',
+    uidPlaceholder: 'প্লেয়ার আইডি বসান',
+    accentColor: '#1d4ed8',
+    active: true,
+  },
+  {
+    id: 'weekly-lite',
+    name: 'Weekly Lite',
+    publisher: 'Garena Free Fire',
+    currencyName: 'Weekly Lite',
+    uidLabel: 'প্লেয়ার আইডি বসান',
+    uidPlaceholder: 'প্লেয়ার আইডি বসান',
+    accentColor: '#3b82f6',
+    active: true,
+  },
+  {
+    id: 'level-up-pass',
+    name: 'Level Up Pass',
+    publisher: 'Garena Free Fire',
+    currencyName: 'Level Up Pass',
+    uidLabel: 'প্লেয়ার আইডি বসান',
+    uidPlaceholder: 'প্লেয়ার আইডি বসান',
+    accentColor: '#2563eb',
+    active: true,
+  },
+  {
+    id: 'indonesia-server',
+    name: 'Indonesia Server',
+    publisher: 'Free Fire Indonesia',
+    currencyName: 'Diamonds',
+    uidLabel: 'ইন্দোনেশিয়া প্লেয়ার আইডি বসান',
+    uidPlaceholder: 'প্লেয়ার আইডি বসান',
+    accentColor: '#1d4ed8',
+    active: true,
+  },
+  {
+    id: 'guild-glory-bot',
+    name: 'Guild Glory Bot',
+    publisher: 'Special Product',
+    currencyName: 'Glory Bot',
+    uidLabel: 'Guild ID',
+    uidPlaceholder: 'এখানে আপনার Guild ID লিখুন...',
+    accentColor: '#7c3aed',
+    active: true,
+  },
+  {
     id: '8ball',
     name: '8 Ball Pool',
     publisher: 'Miniclip',
@@ -108,16 +178,6 @@ export const TOPUP_GAMES: TopUpGame[] = [
     uidLabel: 'Unique ID',
     uidPlaceholder: 'e.g. 318-492-014-8',
     accentColor: '#0284c7',
-    active: true,
-  },
-  {
-    id: 'freefire',
-    name: 'Free Fire',
-    publisher: 'Garena',
-    currencyName: 'Diamonds',
-    uidLabel: 'Player UID',
-    uidPlaceholder: 'e.g. 2149083712',
-    accentColor: '#f59e0b',
     active: true,
   },
   {
@@ -141,32 +201,79 @@ export const TOPUP_GAMES: TopUpGame[] = [
     accentColor: '#8b5cf6',
     active: true,
   },
-  {
-    id: 'guild-glory-bot',
-    name: 'Guild Glory Bot',
-    publisher: 'Special Product',
-    currencyName: 'Glory Bot',
-    uidLabel: 'Guild ID',
-    uidPlaceholder: 'এখানে আপনার Guild ID লিখুন...',
-    accentColor: '#7c3aed',
-    active: true,
-  },
 ];
 
 export const TOPUP_PACKAGES: TopUpPackage[] = [
+  // FF Likes
+  { id: 'fl-200', gameId: 'ff-likes', amountLabel: '200 FF LIKE', bonusLabel: 'প্রতিদিন ১ আইডিতে ১বার', priceBdt: 30, inStock: true },
+  { id: 'fl-3000', gameId: 'ff-likes', amountLabel: '3000 FF LIKE', bonusLabel: '15 দিন এ পাবেন', priceBdt: 450, inStock: true },
+  { id: 'fl-6000', gameId: 'ff-likes', amountLabel: '6000 FF LIKE', bonusLabel: '30 দিন এ পাবেন', priceBdt: 900, popular: true, inStock: true },
+  { id: 'fl-12000', gameId: 'ff-likes', amountLabel: '12000 FF LIKE', bonusLabel: '60 দিন এ পাবেন', priceBdt: 1800, inStock: true },
+
+  // UID Topup (BD)
+  { id: 'ut-weekly', gameId: 'uid-topup', amountLabel: 'WEEKLY', bonusLabel: '২ সেকেন্ডে টপআপ', priceBdt: 158, inStock: true },
+  { id: 'ut-monthly', gameId: 'uid-topup', amountLabel: 'MONTHLY', bonusLabel: '২ সেকেন্ডে টপআপ', priceBdt: 790, inStock: true },
+  { id: 'ut-25', gameId: 'uid-topup', amountLabel: '25 Diamond', bonusLabel: 'BD Server UID', priceBdt: 22, inStock: true },
+  { id: 'ut-50', gameId: 'uid-topup', amountLabel: '50 Diamond', bonusLabel: 'BD Server UID', priceBdt: 36, inStock: true },
+  { id: 'ut-115', gameId: 'uid-topup', amountLabel: '115 Diamond', bonusLabel: '২ সেকেন্ডে টপআপ', priceBdt: 79, popular: true, inStock: true },
+  { id: 'ut-240', gameId: 'uid-topup', amountLabel: '240 Diamond', bonusLabel: 'BD Server UID', priceBdt: 158, inStock: true },
+  { id: 'ut-355', gameId: 'uid-topup', amountLabel: '355 Diamond', bonusLabel: 'BD Server UID', priceBdt: 237, inStock: true },
+  { id: 'ut-480', gameId: 'uid-topup', amountLabel: '480 Diamond', bonusLabel: 'BD Server UID', priceBdt: 316, inStock: true },
+  { id: 'ut-610', gameId: 'uid-topup', amountLabel: '610 Diamond', bonusLabel: 'BD Server UID', priceBdt: 400, inStock: true },
+  { id: 'ut-850', gameId: 'uid-topup', amountLabel: '850 Diamond', bonusLabel: 'BD Server UID', priceBdt: 558, inStock: true },
+  { id: 'ut-1240', gameId: 'uid-topup', amountLabel: '1240 Diamond', bonusLabel: 'BD Server UID', priceBdt: 800, inStock: true },
+  { id: 'ut-2530', gameId: 'uid-topup', amountLabel: '2530 Diamond', bonusLabel: 'BD Server UID', priceBdt: 1610, inStock: true },
+  { id: 'ut-5060', gameId: 'uid-topup', amountLabel: '5060 Diamond', bonusLabel: 'BD Server UID', priceBdt: 3220, inStock: true },
+  { id: 'ut-10120', gameId: 'uid-topup', amountLabel: '10120 Diamond', bonusLabel: 'BD Server UID', priceBdt: 6440, inStock: true },
+
+  // Weekly / Monthly
+  { id: 'wm-1w', gameId: 'weekly-monthly', amountLabel: 'WEEKLY', bonusLabel: '২ সেকেন্ডে টপআপ', priceBdt: 155, inStock: true },
+  { id: 'wm-2w', gameId: 'weekly-monthly', amountLabel: '2X WEEKLY', bonusLabel: 'Instant Delivery', priceBdt: 310, inStock: true },
+  { id: 'wm-3w', gameId: 'weekly-monthly', amountLabel: '3X WEEKLY', bonusLabel: 'Instant Delivery', priceBdt: 465, inStock: true },
+  { id: 'wm-1m', gameId: 'weekly-monthly', amountLabel: 'MONTHLY', bonusLabel: '২ সেকেন্ডে টপআপ', priceBdt: 770, popular: true, inStock: true },
+  { id: 'wm-2m', gameId: 'weekly-monthly', amountLabel: '2X MONTHLY', bonusLabel: 'Instant Delivery', priceBdt: 1540, inStock: true },
+  { id: 'wm-1w1m', gameId: 'weekly-monthly', amountLabel: '1X WEEKLY+1X MONTHLY', bonusLabel: 'Combo Pack', priceBdt: 925, inStock: true },
+  { id: 'wm-3w1m', gameId: 'weekly-monthly', amountLabel: '3X WEEKLY+1X MONTHLY', bonusLabel: 'Mega Combo', priceBdt: 1235, inStock: true },
+
+  // Weekly Lite
+  { id: 'wl-1x', gameId: 'weekly-lite', amountLabel: '1X Weekly Lite', bonusLabel: '২ সেকেন্ডে টপআপ', priceBdt: 40, inStock: true },
+  { id: 'wl-2x', gameId: 'weekly-lite', amountLabel: '2X Weekly Lite', bonusLabel: 'Instant Delivery', priceBdt: 80, inStock: true },
+  { id: 'wl-3x', gameId: 'weekly-lite', amountLabel: '3X Weekly Lite', bonusLabel: 'Instant Delivery', priceBdt: 120, inStock: true },
+  { id: 'wl-5x', gameId: 'weekly-lite', amountLabel: '5X Weekly Lite', bonusLabel: 'Best Combo', priceBdt: 200, popular: true, inStock: true },
+
+  // Level Up Pass
+  { id: 'lu-6', gameId: 'level-up-pass', amountLabel: 'Level Up Package - Level 6', bonusLabel: 'Instant UID', priceBdt: 43, inStock: true },
+  { id: 'lu-10', gameId: 'level-up-pass', amountLabel: 'Level Up Package - Level 10', bonusLabel: 'Instant UID', priceBdt: 75, inStock: true },
+  { id: 'lu-15', gameId: 'level-up-pass', amountLabel: 'Level Up Package - Level 15', bonusLabel: 'Instant UID', priceBdt: 75, inStock: true },
+  { id: 'lu-20', gameId: 'level-up-pass', amountLabel: 'Level Up Package - Level 20', bonusLabel: 'Instant UID', priceBdt: 75, inStock: true },
+  { id: 'lu-25', gameId: 'level-up-pass', amountLabel: 'Level Up Package - Level 25', bonusLabel: 'Instant UID', priceBdt: 75, inStock: true },
+  { id: 'lu-30', gameId: 'level-up-pass', amountLabel: 'Level Up Package - Level 30', bonusLabel: 'Instant UID', priceBdt: 105, inStock: true },
+  { id: 'lu-full', gameId: 'level-up-pass', amountLabel: 'Full Level Up (1270 Diamond)', bonusLabel: 'Lv.6 to Lv.30 Complete', priceBdt: 448, popular: true, inStock: true },
+
+  // Indonesia Server
+  { id: 'in-50', gameId: 'indonesia-server', amountLabel: '50 Diamond (Indo)', bonusLabel: 'Indonesia Server', priceBdt: 65, inStock: true },
+  { id: 'in-70', gameId: 'indonesia-server', amountLabel: '70 Diamond (Indo)', bonusLabel: 'Indonesia Server', priceBdt: 90, inStock: true },
+  { id: 'in-100', gameId: 'indonesia-server', amountLabel: '100 Diamond (Indo)', bonusLabel: 'Indonesia Server', priceBdt: 130, inStock: true },
+  { id: 'in-140', gameId: 'indonesia-server', amountLabel: '140 Diamond (Indo)', bonusLabel: 'Indonesia Server', priceBdt: 180, inStock: true },
+  { id: 'in-355', gameId: 'indonesia-server', amountLabel: '355 Diamond (Indo)', bonusLabel: 'Indonesia Server', priceBdt: 445, popular: true, inStock: true },
+  { id: 'in-720', gameId: 'indonesia-server', amountLabel: '720 Diamond (Indo)', bonusLabel: 'Indonesia Server', priceBdt: 890, inStock: true },
+  { id: 'in-7290', gameId: 'indonesia-server', amountLabel: '7290 Diamond (Indo)', bonusLabel: 'Indonesia Server', priceBdt: 8800, inStock: true },
+  { id: 'in-w', gameId: 'indonesia-server', amountLabel: 'Weekly (Indo)', bonusLabel: 'Indonesia Server', priceBdt: 255, inStock: true },
+  { id: 'in-m', gameId: 'indonesia-server', amountLabel: 'Monthly (Indo)', bonusLabel: 'Indonesia Server', priceBdt: 800, inStock: true },
+
+  // Guild Glory Bot
+  { id: 'gb-4', gameId: 'guild-glory-bot', amountLabel: '4 Glory Bot', bonusLabel: '⚡ ২ সেকেন্ডে টপআপ', priceBdt: 145, inStock: true },
+  { id: 'gb-8', gameId: 'guild-glory-bot', amountLabel: '8 Glory Bot', bonusLabel: '⚡ ২ সেকেন্ডে টপআপ', priceBdt: 290, popular: true, inStock: true },
+  { id: 'gb-12', gameId: 'guild-glory-bot', amountLabel: '12 Glory Bot', bonusLabel: '⚡ ২ সেকেন্ডে টপআপ', priceBdt: 430, inStock: true },
+  { id: 'gb-16', gameId: 'guild-glory-bot', amountLabel: '16 Glory Bot', bonusLabel: '⚡ ২ সেকেন্ডে টপআপ', priceBdt: 560, inStock: true },
+
+  // Secondary Multi-Games
   { id: '8bp-1', gameId: '8ball', amountLabel: '60 Pool Cash', bonusLabel: '+10K Coins', priceBdt: 120, inStock: true },
   { id: '8bp-2', gameId: '8ball', amountLabel: '200 Pool Cash', bonusLabel: '+50K Coins', priceBdt: 340, popular: true, inStock: true },
   { id: '8bp-3', gameId: '8ball', amountLabel: '550 Pool Cash', bonusLabel: '+150K Coins', priceBdt: 820, inStock: true },
   { id: '8bp-4', gameId: '8ball', amountLabel: '1,250 Pool Cash', bonusLabel: '+500K Coins', priceBdt: 1650, inStock: true },
   { id: '8bp-5', gameId: '8ball', amountLabel: 'Pro Membership', bonusLabel: '30 Days VIP', priceBdt: 590, inStock: true },
   { id: '8bp-6', gameId: '8ball', amountLabel: '3,000 Pool Cash', bonusLabel: '+2M Coins', priceBdt: 3450, inStock: true },
-
-  { id: 'ff-1', gameId: 'freefire', amountLabel: '115 Diamonds', bonusLabel: 'Instant Delivery', priceBdt: 90, inStock: true },
-  { id: 'ff-2', gameId: 'freefire', amountLabel: '355 Diamonds', bonusLabel: '+35 Bonus', priceBdt: 265, popular: true, inStock: true },
-  { id: 'ff-3', gameId: 'freefire', amountLabel: '610 Diamonds', bonusLabel: '+60 Bonus', priceBdt: 455, inStock: true },
-  { id: 'ff-4', gameId: 'freefire', amountLabel: '1,240 Diamonds', bonusLabel: '+120 Bonus', priceBdt: 910, inStock: true },
-  { id: 'ff-5', gameId: 'freefire', amountLabel: 'Weekly Membership', bonusLabel: '450 Total', priceBdt: 165, inStock: true },
-  { id: 'ff-6', gameId: 'freefire', amountLabel: '2,530 Diamonds', bonusLabel: '+250 Bonus', priceBdt: 1820, inStock: true },
 
   { id: 'pubg-1', gameId: 'pubg', amountLabel: '60 UC', bonusLabel: 'Global UID', priceBdt: 115, inStock: true },
   { id: 'pubg-2', gameId: 'pubg', amountLabel: '325 UC', bonusLabel: '+25 Bonus UC', priceBdt: 540, popular: true, inStock: true },
@@ -181,11 +288,6 @@ export const TOPUP_PACKAGES: TopUpPackage[] = [
   { id: 'ml-4', gameId: 'mlbb', amountLabel: 'Weekly Diamond Pass', bonusLabel: '220 Diamonds', priceBdt: 210, inStock: true },
   { id: 'ml-5', gameId: 'mlbb', amountLabel: '1,050 Diamonds', bonusLabel: '955 + 95 Bonus', priceBdt: 1680, inStock: true },
   { id: 'ml-6', gameId: 'mlbb', amountLabel: '2,195 Diamonds', bonusLabel: '1995 + 200 Bonus', priceBdt: 3350, inStock: true },
-
-  { id: 'gb-4', gameId: 'guild-glory-bot', amountLabel: '4 Glory Bot', bonusLabel: '⚡ ২ সেকেন্ডে টপআপ', priceBdt: 145, inStock: true },
-  { id: 'gb-8', gameId: 'guild-glory-bot', amountLabel: '8 Glory Bot', bonusLabel: '⚡ ২ সেকেন্ডে টপআপ', priceBdt: 290, popular: true, inStock: true },
-  { id: 'gb-12', gameId: 'guild-glory-bot', amountLabel: '12 Glory Bot', bonusLabel: '⚡ ২ সেকেন্ডে টপআপ', priceBdt: 430, inStock: true },
-  { id: 'gb-16', gameId: 'guild-glory-bot', amountLabel: '16 Glory Bot', bonusLabel: '⚡ ২ সেকেন্ডে টপআপ', priceBdt: 560, inStock: true },
 ];
 
 export const VIP_RANKS: Array<{
@@ -370,12 +472,22 @@ export function validatePlayerUid(
     }
     return { valid: true, cleaned, error: '' };
   }
-  if (game.id === 'freefire') {
+  if (
+    [
+      'freefire',
+      'ff-likes',
+      'uid-topup',
+      'weekly-monthly',
+      'weekly-lite',
+      'level-up-pass',
+      'indonesia-server',
+    ].includes(game.id)
+  ) {
     if (!/^\d{6,15}$/.test(cleaned)) {
       return {
         valid: false,
         cleaned,
-        error: 'Free Fire Player UID must be 6 to 15 digits.',
+        error: 'সঠিক Free Fire Player UID দিন (৬ থেকে ১৫ সংখ্যার ডিজিট)।',
       };
     }
     return { valid: true, cleaned, error: '' };

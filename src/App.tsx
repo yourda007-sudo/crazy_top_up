@@ -144,8 +144,8 @@ const SEED_LEADERBOARD: LeaderboardData = {
 const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
   siteName: 'Crazy_Top_Up (24)',
   logoUrl: '/Main logo.jpg',
-  themeColor: '#d97706',
-  themeAccent: '#f59e0b',
+  themeColor: '#2563eb',
+  themeAccent: '#3b82f6',
   fontStyle: 'default',
   svgTitleStyle: 'none',
   heroBanners: [],

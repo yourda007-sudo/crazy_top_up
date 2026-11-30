@@ -1,42 +1,49 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
-  Disc3,
-  Tag,
-  ShieldCheck,
-  CheckCircle2,
-  X,
-  Wallet,
-  Sparkles,
-  Receipt,
-  LogIn,
-  LogOut,
-  UserCheck,
-  Shield,
-  Clock,
-  Share2,
-  Copy,
-  Check,
-  Flame,
-  Crown,
-  Trophy,
-  Zap,
-  MessageCircle,
-  PlusCircle,
-  Bookmark,
-  Trash2,
   AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
   Bell,
   BellRing,
+  Bookmark,
   Camera,
-  Palette,
-  MessageSquare,
-  Megaphone,
+  Check,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  Copy,
+  Disc3,
+  Flame,
+  Gift,
+  Headphones,
+  Home,
+  Info,
   Loader2,
   Lock,
+  LogIn,
+  MessageCircle,
+  Package,
+  Plus,
+  Receipt,
   Search,
+  Share2,
+  Shield,
+  ShieldCheck,
+  ShoppingBag,
+  Smartphone,
+  Sparkles,
+  Tag,
+  Ticket,
+  Trash2,
+  Trophy,
+  User,
+  Users,
+  Wallet,
+  X,
+  Youtube,
+  Zap,
 } from 'lucide-react';
 import type { CheckoutPayload, CheckoutResult } from '../App';
 import {
@@ -47,6 +54,12 @@ import {
   isOfferExpired,
   validatePlayerUid,
 } from '../data/spinData';
+import {
+  STORE_ASSET_IMAGES,
+  resolveCardImageUrl,
+  resolveHeroBannerList,
+  resolvePopupImageUrl,
+} from '../data/storeImages';
 import {
   AnnouncementConfig,
   AutoOrderBotPublicStatus,
@@ -64,7 +77,6 @@ import {
   SiteSettingsConfig,
   SpinTab,
   StoreSupportConfig,
-  StoreTheme,
   StreakInfo,
   TopUpPackage,
   VipSpendStatus,
@@ -77,7 +89,6 @@ import { OfflineIndicator } from './OfflineIndicator';
 import { OrderSummaryModal } from './OrderSummaryModal';
 import { OrderSupportModal } from './OrderSupportModal';
 import { PWAInstallButton } from './PWAInstallButton';
-import { MarqueeTrack } from './MarqueeTrack';
 import { AuthUser } from './SignInModal';
 import { MyAccountModal } from './MyAccountModal';
 import { BrandShowcaseModal } from './BrandShowcaseModal';
@@ -167,131 +178,7 @@ export interface UddoktaReturnResult {
   deposit?: WalletDepositRequest;
 }
 
-function normalizeThemeHex(raw: string | undefined, fallback: string): string {
-  const s = String(raw || '').trim();
-  return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : fallback;
-}
-
-function hexToRgbTuple(hex: string): [number, number, number] {
-  const c = hex.replace('#', '');
-  return [
-    parseInt(c.slice(0, 2), 16),
-    parseInt(c.slice(2, 4), 16),
-    parseInt(c.slice(4, 6), 16),
-  ];
-}
-
-function mixHexColors(hex1: string, hex2: string, weight2: number): string {
-  const a = hexToRgbTuple(hex1);
-  const b = hexToRgbTuple(hex2);
-  const w = Math.max(0, Math.min(1, weight2));
-  const toH = (n: number) => {
-    const h = Math.max(0, Math.min(255, Math.round(n))).toString(16);
-    return h.length === 1 ? `0${h}` : h;
-  };
-  return `#${toH(a[0] * (1 - w) + b[0] * w)}${toH(a[1] * (1 - w) + b[1] * w)}${toH(
-    a[2] * (1 - w) + b[2] * w
-  )}`;
-}
-
-function getDynamicAdminPalette(primaryRaw?: string, accentRaw?: string) {
-  const primary = normalizeThemeHex(primaryRaw, '#d97706');
-  const accent = normalizeThemeHex(accentRaw, '#f59e0b');
-  const light = mixHexColors(accent, '#ffffff', 0.35);
-  const deep = mixHexColors(primary, '#000000', 0.38);
-  const darkTint = mixHexColors(primary, '#0b1017', 0.85);
-  const rgb = hexToRgbTuple(primary);
-  const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
-  const onPrimary = lum > 0.62 ? '#0f172a' : '#ffffff';
-  return {
-    primary,
-    accent,
-    light,
-    deep,
-    darkTint,
-    rgbStr: rgb.join(', '),
-    onPrimary,
-  };
-}
-
-const THEME_CONFIG: Record<
-  StoreTheme,
-  {
-    label: string;
-    dot: string;
-    pageBg: string;
-    glow: string;
-    headerBg: string;
-    heroBg: string;
-    accentText: string;
-    ctaGrad: string;
-    primaryBtn: string;
-    selectedCard: string;
-    signInBtn: string;
-  }
-> = {
-  violet: {
-    label: 'Neon Violet',
-    dot: 'bg-violet-500',
-    pageBg: 'bg-[#0b0716]',
-    glow: 'radial-gradient(ellipse at 50% 0%, rgba(168, 85, 247, 0.28) 0%, rgba(11, 7, 22, 0) 62%)',
-    headerBg: 'bg-[#0b0716]/90',
-    heroBg: 'from-[#1a1033] via-[#241447] to-[#120b24]',
-    accentText: 'text-violet-300',
-    ctaGrad: 'from-violet-500 to-purple-600 hover:from-violet-400 hover:to-purple-500 text-white',
-    primaryBtn: 'bg-violet-500 hover:bg-violet-400 text-white',
-    selectedCard: 'border-violet-400 bg-violet-500/15',
-    signInBtn: 'border-violet-400/50 text-violet-300',
-  },
-  gold: {
-    label: 'Cyber Gold',
-    dot: 'bg-amber-400',
-    pageBg: 'bg-[#0c1118]',
-    glow: 'radial-gradient(ellipse at 50% 0%, rgba(16, 185, 129, 0.14) 0%, rgba(12, 17, 24, 0) 60%)',
-    headerBg: 'bg-[#0c1118]/90',
-    heroBg: 'from-[#131c28] via-[#172130] to-[#121923]',
-    accentText: 'text-amber-300',
-    ctaGrad: 'from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950',
-    primaryBtn: 'bg-amber-400 hover:bg-amber-300 text-slate-950',
-    selectedCard: 'border-amber-400 bg-amber-400/10',
-    signInBtn: 'border-amber-400/50 text-amber-300',
-  },
-  blue: {
-    label: 'Neon Blue',
-    dot: 'bg-cyan-400',
-    pageBg: 'bg-[#07111e]',
-    glow: 'radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.22) 0%, rgba(7, 17, 30, 0) 60%)',
-    headerBg: 'bg-[#07111e]/90',
-    heroBg: 'from-[#0c1c30] via-[#102640] to-[#0a1524]',
-    accentText: 'text-cyan-300',
-    ctaGrad: 'from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950',
-    primaryBtn: 'bg-cyan-400 hover:bg-cyan-300 text-slate-950',
-    selectedCard: 'border-cyan-400 bg-cyan-400/10',
-    signInBtn: 'border-cyan-400/50 text-cyan-300',
-  },
-  crimson: {
-    label: 'Crimson Fire',
-    dot: 'bg-rose-500',
-    pageBg: 'bg-[#140b0e]',
-    glow: 'radial-gradient(ellipse at 50% 0%, rgba(244, 63, 94, 0.22) 0%, rgba(20, 11, 14, 0) 60%)',
-    headerBg: 'bg-[#140b0e]/90',
-    heroBg: 'from-[#221017] via-[#2c141d] to-[#170c10]',
-    accentText: 'text-rose-400',
-    ctaGrad: 'from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white',
-    primaryBtn: 'bg-rose-500 hover:bg-rose-400 text-white',
-    selectedCard: 'border-rose-400 bg-rose-500/15',
-    signInBtn: 'border-rose-400/50 text-rose-300',
-  },
-};
-
-const PAYMENT_METHODS = [
-  { id: 'uddoktapay', name: 'UddoktaPay', detail: '⚡ 1-Sec Auto Verify · bKash/Nagad/Rocket' },
-  { id: 'bkash', name: 'bKash', detail: 'Send Money · TrxID' },
-  { id: 'nagad', name: 'Nagad', detail: 'Send Money · TrxID' },
-  { id: 'rocket', name: 'Rocket', detail: 'DBBL · TrxID' },
-  { id: 'wallet', name: 'Wallet Pay', detail: 'Instant + Cashback' },
-  { id: 'instant', name: 'Instant Pay', detail: 'Nagad · Rocket · Upay · EPS' },
-];
+type StoreView = 'home' | 'product' | 'orders' | 'codes' | 'uid-checker';
 
 interface ValidatedPromo {
   code: string;
@@ -301,17 +188,69 @@ interface ValidatedPromo {
   maxDiscountBdt: number;
 }
 
-function getStatusColorClass(status?: OrderStatus): string {
+const PRIMARY_FF_CARD_IDS = [
+  'ff-likes',
+  'uid-topup',
+  'weekly-monthly',
+  'weekly-lite',
+  'level-up-pass',
+  'indonesia-server',
+];
+
+const SECONDARY_GAME_IDS = ['8ball', 'pubg', 'mlbb'];
+
+const FREE_FIRE_GAME_IDS = new Set([
+  'ff-likes',
+  'uid-topup',
+  'weekly-monthly',
+  'weekly-lite',
+  'level-up-pass',
+  'indonesia-server',
+  'freefire',
+]);
+
+function normalizeThemeHex(raw: string | undefined, fallback: string): string {
+  const s = String(raw || '').trim();
+  return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : fallback;
+}
+
+function getStatusBadgeClass(status?: OrderStatus): string {
   switch (status) {
     case 'Completed':
-      return 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10';
+      return 'text-emerald-700 border-emerald-200 bg-emerald-50';
     case 'Processing':
-      return 'text-sky-300 border-sky-500/40 bg-sky-500/10';
+      return 'text-blue-700 border-blue-200 bg-blue-50';
     case 'Rejected':
-      return 'text-red-400 border-red-500/40 bg-red-500/10';
+      return 'text-red-700 border-red-200 bg-red-50';
     default:
-      return 'text-amber-300 border-amber-500/40 bg-amber-500/10';
+      return 'text-amber-700 border-amber-200 bg-amber-50';
   }
+}
+
+function VerifiedBadgeSvg({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`${className} inline-block shrink-0`} aria-hidden="true">
+      <path
+        fill="#0088cc"
+        d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91C2.63 9.33 1.75 10.57 1.75 12s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"
+      />
+      <polygon
+        fill="#ffffff"
+        points="9.65 16.4 5.8 12.55 7.2 11.15 9.65 13.6 16.8 6.45 18.2 7.85"
+      />
+    </svg>
+  );
+}
+
+interface FfCheckerResult {
+  uid: string;
+  name: string;
+  level?: string;
+  likes?: string;
+  region?: string;
+  bio?: string;
+  guild?: string;
+  accountCreated?: string;
 }
 
 export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
@@ -321,7 +260,6 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
   totalSpinsAvailable,
   offers,
   activeOfferId,
-  recentOfferIds = [],
   discountCelebrateKey = 0,
   orders,
   recentWinners = [],
@@ -361,27 +299,22 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
   const gamesList = catalog.games.length > 0 ? catalog.games : TOPUP_GAMES;
   const packagesList = catalog.packages.length > 0 ? catalog.packages : TOPUP_PACKAGES;
 
-  const [storeTheme, setStoreTheme] = useState<StoreTheme>(() => {
-    try {
-      const saved = localStorage.getItem('store_theme_v1') as StoreTheme | null;
-      return saved === 'gold' || saved === 'blue' || saved === 'crimson' || saved === 'violet'
-        ? saved
-        : 'gold';
-    } catch {
-      return 'gold';
-    }
-  });
-  const [useAdminTheme, setUseAdminTheme] = useState<boolean>(true);
-  const adminPalette = useMemo(
-    () => getDynamicAdminPalette(siteSettings?.themeColor, siteSettings?.themeAccent),
-    [siteSettings?.themeColor, siteSettings?.themeAccent]
+  const primaryColor = normalizeThemeHex(siteSettings?.themeColor, '#2563eb');
+  const accentColor = normalizeThemeHex(siteSettings?.themeAccent, '#3b82f6');
+  const ctaGradientStyle = useMemo(
+    () => ({
+      background: `linear-gradient(135deg, ${accentColor}, ${primaryColor})`,
+    }),
+    [accentColor, primaryColor]
   );
-  const themeTokens = THEME_CONFIG[storeTheme];
 
-  const [selectedGameId, setSelectedGameId] = useState<string>(gamesList[0].id);
-  const [playerUid, setPlayerUid] = useState<string>('318-492-014-8');
-  const [selectedPkgId, setSelectedPkgId] = useState<string>('8bp-2');
-  const [paymentMethod, setPaymentMethod] = useState<string>('bKash');
+  const [view, setView] = useState<StoreView>('home');
+  const [selectedGameId, setSelectedGameId] = useState<string>(
+    () => gamesList.find((g) => g.id === 'uid-topup')?.id || gamesList[0]?.id || 'uid-topup'
+  );
+  const [playerUid, setPlayerUid] = useState<string>('');
+  const [selectedPkgId, setSelectedPkgId] = useState<string>('ut-115');
+  const [paymentMethod, setPaymentMethod] = useState<string>('Wallet Pay');
   const [senderNumber, setSenderNumber] = useState<string>('');
   const [trxId, setTrxId] = useState<string>('');
   const [orderScreenshotUrl, setOrderScreenshotUrl] = useState<string>('');
@@ -404,24 +337,28 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
   const [summaryModalOrder, setSummaryModalOrder] = useState<OrderRecord | null>(null);
   const [supportOrderId, setSupportOrderId] = useState<string | null>(null);
   const [uidError, setUidError] = useState<string>('');
-  const [uidCheckState, setUidCheckState] = useState<'idle' | 'checking' | 'ok'>('idle');
-  const [uidCheckedValue, setUidCheckedValue] = useState<string>('');
-  const [uidPlayerInfo, setUidPlayerInfo] = useState<{
-    name: string;
-    level?: string;
-    region?: string;
-  } | null>(null);
-  const uidCheckTimerRef = React.useRef<number | null>(null);
+  const [uidCheckState, setUidCheckState] = useState<'idle' | 'checking' | 'ok' | 'err'>('idle');
+  const [uidCheckMsg, setUidCheckMsg] = useState<string>('');
+  const [uidPlayerInfo, setUidPlayerInfo] = useState<FfCheckerResult | null>(null);
+  const uidCheckTimerRef = useRef<number | null>(null);
+
+  // Dedicated UID Checker view state
+  const [checkerUidInput, setCheckerUidInput] = useState<string>('');
+  const [checkerLoading, setCheckerLoading] = useState<boolean>(false);
+  const [checkerError, setCheckerError] = useState<string>('');
+  const [checkerResult, setCheckerResult] = useState<FfCheckerResult | null>(null);
+
   const [checkoutError, setCheckoutError] = useState<string>('');
   const [submittingOrder, setSubmittingOrder] = useState<boolean>(false);
   const [checkoutTransition, setCheckoutTransition] = useState<{
     title: string;
     subtitle: string;
   } | null>(null);
-  const checkoutTransTimerRef = React.useRef<number | null>(null);
+  const checkoutTransTimerRef = useRef<number | null>(null);
 
   const [isCelebratingDiscount, setIsCelebratingDiscount] = useState<boolean>(false);
   const [copiedRef, setCopiedRef] = useState<boolean>(false);
+  const [copiedOfferCode, setCopiedOfferCode] = useState<string | null>(null);
   const [nowTick, setNowTick] = useState<number>(() => Date.now());
   const [isWalletModalOpen, setIsWalletModalOpen] = useState<boolean>(false);
   const [walletInitialStep, setWalletInitialStep] = useState<1 | 2>(1);
@@ -431,88 +368,31 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
   >(null);
   const [isAccountModalOpen, setIsAccountModalOpen] = useState<boolean>(false);
   const [isBrandShowcaseOpen, setIsBrandShowcaseOpen] = useState<boolean>(false);
-  const [activeBannerIdx, setActiveBannerIdx] = useState<number>(0);
-  const [bannerPaused, setBannerPaused] = useState<boolean>(false);
+
   const [heroImgSlideIdx, setHeroImgSlideIdx] = useState<number>(0);
-  const [failedHeroImgs, setFailedHeroImgs] = useState<Record<string, boolean>>({});
   const [welcomePopupOpen, setWelcomePopupOpen] = useState<boolean>(false);
-  const welcomeShownRef = React.useRef<boolean>(false);
-
-  // Restock alert detection
+  const [fabOpen, setFabOpen] = useState<boolean>(false);
   const [dismissedRestockIds, setDismissedRestockIds] = useState<string[]>([]);
-  const restockSoundPlayedRef = React.useRef<Set<string>>(new Set());
-
-  const activeBanners = useMemo(
-    () => (banners || []).filter((b) => b.active !== false),
-    [banners]
-  );
+  const restockSoundPlayedRef = useRef<Set<string>>(new Set());
 
   const visibleHeroBanners = useMemo(
-    () =>
-      (siteSettings?.heroBanners || []).filter(
-        (b) =>
-          b &&
-          b.active !== false &&
-          Boolean(String(b.imageUrl || '').trim()) &&
-          !failedHeroImgs[b.imageUrl]
-      ),
-    [siteSettings?.heroBanners, failedHeroImgs]
+    () => resolveHeroBannerList(siteSettings?.heroBanners),
+    [siteSettings?.heroBanners]
   );
+
+  useEffect(() => {
+    if (heroImgSlideIdx >= visibleHeroBanners.length && visibleHeroBanners.length > 0) {
+      setHeroImgSlideIdx(0);
+    }
+  }, [heroImgSlideIdx, visibleHeroBanners.length]);
 
   useEffect(() => {
     if (visibleHeroBanners.length <= 1) return;
     const t = window.setInterval(() => {
       setHeroImgSlideIdx((prev) => (prev + 1) % visibleHeroBanners.length);
-    }, 4000);
+    }, 4200);
     return () => window.clearInterval(t);
   }, [visibleHeroBanners.length]);
-
-  useEffect(() => {
-    if (siteSettings?.popupActive && !welcomeShownRef.current) {
-      welcomeShownRef.current = true;
-      setWelcomePopupOpen(true);
-    } else if (siteSettings && siteSettings.popupActive === false) {
-      setWelcomePopupOpen(false);
-    }
-  }, [siteSettings?.popupActive]);
-
-  useEffect(() => {
-    if (activeBannerIdx >= activeBanners.length && activeBanners.length > 0) {
-      setActiveBannerIdx(0);
-    }
-  }, [activeBannerIdx, activeBanners.length]);
-
-  useEffect(() => {
-    if (bannerPaused || activeBanners.length <= 1) return;
-    const t = window.setInterval(() => {
-      setActiveBannerIdx((prev) => (prev + 1) % activeBanners.length);
-    }, 5000);
-    return () => window.clearInterval(t);
-  }, [bannerPaused, activeBanners.length]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('store_theme_v1', storeTheme);
-    } catch {
-      // Ignore
-    }
-  }, [storeTheme]);
-
-  useEffect(() => {
-    setUseAdminTheme(true);
-    try {
-      const rootStyle = document.documentElement?.style;
-      if (rootStyle) {
-        rootStyle.setProperty('--site-primary', adminPalette.primary);
-        rootStyle.setProperty('--site-accent', adminPalette.accent);
-        rootStyle.setProperty('--site-primary-rgb', adminPalette.rgbStr);
-      }
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', adminPalette.primary);
-    } catch {
-      // Ignore
-    }
-  }, [adminPalette]);
 
   const restockedWatchPkgs = useMemo(
     () =>
@@ -545,7 +425,7 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
     return () => window.clearInterval(id);
   }, []);
 
-  const handledUddoktaTxRef = React.useRef<string>('');
+  const handledUddoktaTxRef = useRef<string>('');
   useEffect(() => {
     if (
       uddoktaReturnResult?.status === 'success' &&
@@ -568,17 +448,17 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
       !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     ) {
       confetti({
-        particleCount: 65,
-        spread: 85,
-        startVelocity: 38,
+        particleCount: 55,
+        spread: 80,
+        startVelocity: 36,
         origin: { x: 0.5, y: 0.22 },
-        colors: ['#34d399', '#facc15', '#38bdf8', '#ffffff'],
+        colors: ['#3b82f6', '#facc15', '#10b981', '#ffffff'],
         disableForReducedMotion: true,
       });
     }
     const timer = window.setTimeout(() => {
       setIsCelebratingDiscount(false);
-    }, 2600);
+    }, 2400);
     return () => window.clearTimeout(timer);
   }, [discountCelebrateKey, activeOfferId]);
 
@@ -673,7 +553,7 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
     };
   };
 
-  const selectedPricing = computeStackedPricing(selectedPkg.priceBdt);
+  const selectedPricing = computeStackedPricing(selectedPkg?.priceBdt || 0);
 
   const activePayNumber =
     paymentMethod === 'bKash'
@@ -684,23 +564,28 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
       ? paymentNumbers.rocket
       : '';
 
-  const handleGameSwitch = (gameId: string) => {
+  const openProductPage = (gameId: string) => {
+    soundEngine.playClick();
     setSelectedGameId(gameId);
     const firstPkg =
       packagesList.find((p) => p.gameId === gameId && p.inStock !== false) ??
       packagesList.find((p) => p.gameId === gameId);
     if (firstPkg) setSelectedPkgId(firstPkg.id);
     const savedForGame = savedProfiles.find((p) => p.gameId === gameId);
-    const game = gamesList.find((g) => g.id === gameId);
     if (savedForGame) {
       setPlayerUid(savedForGame.playerUid);
-    } else if (game) {
-      setPlayerUid(game.uidPlaceholder.replace('e.g. ', ''));
+    } else {
+      setPlayerUid('');
     }
     setUidError('');
+    setUidCheckState('idle');
+    setUidCheckMsg('');
+    setUidPlayerInfo(null);
     setCheckoutError('');
     setProfileMsg('');
     setShowSaveNickInput(false);
+    setView('product');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSaveUidProfile = async () => {
@@ -715,7 +600,7 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
     const res = await onSaveProfile({
       gameId: selectedGame.id,
       playerUid: check.cleaned,
-      nickname: profileNick.trim() || 'Main ID',
+      nickname: profileNick.trim() || uidPlayerInfo?.name || 'Main ID',
     });
     setSavingProfile(false);
     if (!res.ok) {
@@ -729,60 +614,110 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
     }
   };
 
-  const handleBannerCta = (slide: PromoBannerSlide) => {
+  const handleVerifyProductUid = async () => {
     soundEngine.playClick();
-    if (slide.actionType === 'spin') {
-      onOpenSpinModal('spin');
+    const check = validatePlayerUid(selectedGame, playerUid);
+    if (!check.valid) {
+      setUidError(check.error);
+      setUidCheckState('err');
+      setUidCheckMsg(check.error);
+      setUidPlayerInfo(null);
       return;
     }
-    if (slide.actionType === 'wallet') {
-      if (!currentUser) {
-        onOpenSignIn();
-      } else {
-        setWalletInitialStep(1);
-        setWalletInitialAmountBdt(null);
-        setPendingWalletCheckout(null);
-        setIsWalletModalOpen(true);
-      }
-      return;
+    setUidError('');
+    setUidPlayerInfo(null);
+    setUidCheckState('checking');
+    setUidCheckMsg('');
+    if (uidCheckTimerRef.current) {
+      window.clearTimeout(uidCheckTimerRef.current);
+      uidCheckTimerRef.current = null;
     }
-    if (slide.actionType === 'game') {
-      const targetGame =
-        gamesList.find((g) => g.id === slide.actionTarget) ?? gamesList[0];
-      if (targetGame) handleGameSwitch(targetGame.id);
-      document.getElementById('storefront-packages')?.scrollIntoView({ behavior: 'smooth' });
-      return;
-    }
-    if (slide.actionType === 'promo' && slide.actionTarget) {
-      const code = slide.actionTarget.trim().toUpperCase();
-      setPromoInput(code);
-      document.getElementById('checkout-promo-input')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      fetch('/api/promo/validate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, basePrice: selectedPkg.priceBdt }),
-      })
-        .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
-        .then(({ ok, d }) => {
-          if (ok && d.ok) {
-            setAppliedPromo({
-              code: d.code,
-              discountType: d.discountType,
-              value: d.value,
-              minOrderBdt: d.minOrderBdt,
-              maxDiscountBdt: d.maxDiscountBdt,
-            });
-            setPromoMsg(`✅ ${d.code} applied (-৳${d.discountSaved})!`);
+
+    const isFreeFire = FREE_FIRE_GAME_IDS.has(selectedGame.id);
+    const startedAt = Date.now();
+    let fetchedInfo: FfCheckerResult | null = null;
+    if (isFreeFire) {
+      try {
+        const resp = await fetch(`/api/ff-player?uid=${encodeURIComponent(check.cleaned)}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          const pName = data?.name || data?.nickname || data?.playerName;
+          if (pName) {
+            fetchedInfo = {
+              uid: check.cleaned,
+              name: String(pName),
+              level: data?.level != null ? String(data.level) : undefined,
+              likes: data?.likes != null ? String(data.likes) : undefined,
+              region: data?.region ? String(data.region) : undefined,
+              bio: data?.bio ? String(data.bio) : undefined,
+              guild: data?.guild?.name ? String(data.guild.name) : data?.guildName ? String(data.guildName) : undefined,
+            };
           }
-        })
-        .catch(() => {});
+        }
+      } catch {
+        // Fallback to UID format verification badge
+      }
+    }
+
+    const elapsed = Date.now() - startedAt;
+    const waitMs = Math.max(0, 520 - elapsed);
+    uidCheckTimerRef.current = window.setTimeout(() => {
+      uidCheckTimerRef.current = null;
+      setUidPlayerInfo(fetchedInfo);
+      setUidCheckState('ok');
+      setUidCheckMsg(
+        fetchedInfo
+          ? `Player Found: ${fetchedInfo.name} (UID: ${check.cleaned})`
+          : `যাচাই সম্পন্ন! আইডি: ${check.cleaned}`
+      );
+    }, waitMs);
+  };
+
+  const handleDedicatedUidCheck = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    soundEngine.playClick();
+    const cleaned = checkerUidInput.trim();
+    if (!/^\d{5,15}$/.test(cleaned)) {
+      setCheckerError('সঠিক Free Fire Player UID দিন (৫ থেকে ১৫ ডিজিট)।');
+      setCheckerResult(null);
+      return;
+    }
+    setCheckerError('');
+    setCheckerLoading(true);
+    setCheckerResult(null);
+    try {
+      const resp = await fetch(`/api/ff-player?uid=${encodeURIComponent(cleaned)}`);
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        setCheckerError(data?.error || 'এই UID-এর তথ্য পাওয়া যায়নি। আবার যাচাই করুন।');
+      } else {
+        const pName = data?.name || data?.nickname || data?.playerName || `Player #${cleaned}`;
+        setCheckerResult({
+          uid: cleaned,
+          name: String(pName),
+          level: data?.level != null ? String(data.level) : undefined,
+          likes: data?.likes != null ? String(data.likes) : undefined,
+          region: data?.region ? String(data.region) : 'BD',
+          bio: data?.bio || data?.signature ? String(data?.bio || data?.signature) : undefined,
+          guild: data?.guild?.name
+            ? String(data.guild.name)
+            : data?.guildName
+            ? String(data.guildName)
+            : undefined,
+          accountCreated: data?.createdAt || data?.accountCreated ? String(data?.createdAt || data?.accountCreated) : undefined,
+        });
+      }
+    } catch {
+      setCheckerError('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে। একটু পর আবার চেষ্টা করুন।');
+    } finally {
+      setCheckerLoading(false);
     }
   };
 
   const handleApplyPromoCode = async () => {
     const code = promoInput.trim().toUpperCase();
     if (!code) {
-      setPromoMsg('Enter a promo code (e.g. CRAZY10).');
+      setPromoMsg('একটি প্রোমো কোড লিখুন (যেমন: CRAZY10)।');
       return;
     }
     setPromoChecking(true);
@@ -796,7 +731,7 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
       const data = await resp.json();
       if (!resp.ok || !data.ok) {
         setAppliedPromo(null);
-        setPromoMsg(`❌ ${data.error || 'Invalid promo code'}`);
+        setPromoMsg(`❌ ${data.error || 'অকার্যকর প্রোমো কোড'}`);
       } else {
         setAppliedPromo({
           code: data.code,
@@ -805,13 +740,28 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
           minOrderBdt: data.minOrderBdt,
           maxDiscountBdt: data.maxDiscountBdt,
         });
-        setPromoMsg(`✅ ${data.code} applied (-৳${data.discountSaved})!`);
+        setPromoMsg(`✅ ${data.code} অ্যাপ্লাই হয়েছে (-৳${data.discountSaved})!`);
         soundEngine.playClick();
       }
     } catch {
-      setPromoMsg('Network error — please try again.');
+      setPromoMsg('নেটওয়ার্ক সমস্যা — আবার চেষ্টা করুন।');
     } finally {
       setPromoChecking(false);
+    }
+  };
+
+  const handleScreenshotUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingProof(true);
+    try {
+      const compressed = await compressScreenshotFile(file);
+      setOrderScreenshotUrl(compressed);
+      soundEngine.playClick();
+    } catch {
+      setCheckoutError('স্ক্রিনশট আপলোড করা যায়নি।');
+    } finally {
+      setUploadingProof(false);
     }
   };
 
@@ -819,11 +769,11 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
     e.preventDefault();
     setCheckoutError('');
     if (selectedGame.active === false) {
-      setCheckoutError(`${selectedGame.name} top-up is temporarily paused (Maintenance).`);
+      setCheckoutError(`${selectedGame.name} বর্তমানে সাময়িকভাবে বন্ধ আছে।`);
       return;
     }
     if (!selectedPkg || selectedPkg.inStock === false) {
-      setCheckoutError('This package is currently Out of Stock! Please choose another package.');
+      setCheckoutError('এই প্যাকেজটি বর্তমানে Stock Out! অনুগ্রহ করে অন্য প্যাকেজ বেছে নিন।');
       return;
     }
     const uidCheck = validatePlayerUid(selectedGame, playerUid);
@@ -837,6 +787,7 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
     const isInstant = paymentMethod === 'Instant Pay';
     const isUddokta = paymentMethod === 'UddoktaPay';
     const alreadySaved = gameSavedProfiles.some((p) => p.playerUid === uidCheck.cleaned);
+
     const pendingPayload: CheckoutPayload = {
       pkg: selectedPkg,
       gameName: selectedGame.name,
@@ -852,7 +803,7 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
       appliedOffer: activeOffer ?? undefined,
       saveProfile:
         autoSaveOnOrder && !alreadySaved
-          ? { nickname: profileNick.trim() || 'Main ID' }
+          ? { nickname: profileNick.trim() || uidPlayerInfo?.name || 'Main ID' }
           : undefined,
     };
 
@@ -914,15 +865,13 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
           payload: pendingPayload,
         });
         setIsWalletModalOpen(true);
-      }, 680);
+      }, 620);
       return;
     }
 
     if (!isWallet) {
       if (senderNumber.trim().length < 6 || trxId.trim().length < 4) {
-        setCheckoutError(
-          `Please enter your Sender Number & TrxID to verify ${paymentMethod} payment.`
-        );
+        setCheckoutError(`${paymentMethod} পেমেন্ট যাচাই করতে Sender Number ও TrxID দিন।`);
         return;
       }
     } else {
@@ -954,7 +903,7 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
             payload: pendingPayload,
           });
           setIsWalletModalOpen(true);
-        }, 680);
+        }, 620);
         return;
       }
     }
@@ -964,7 +913,7 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
     setSubmittingOrder(false);
 
     if (!result.ok || !result.order) {
-      setCheckoutError(result.error || 'Could not complete order.');
+      setCheckoutError(result.error || 'অর্ডার সম্পন্ন করা যায়নি।');
       return;
     }
 
@@ -982,14 +931,6 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
     }
   };
 
-  const waClean = (supportConfig.whatsapp || '8801700000024').replace(/[^0-9]/g, '');
-  const buildOrderWaHref = (ord: OrderRecord) => {
-    const txt = encodeURIComponent(
-      `হ্যালো Crazy_top_up (24) সাপোর্ট,\nআমার অর্ডার আইডি: ${ord.id} (${ord.status || 'Pending'})\nগেম: ${ord.gameName} (${ord.packageLabel})\nUID: ${ord.playerUid}\nটাকা: ৳${ord.finalPrice} (${ord.paymentMethod}${ord.trxId ? `, TrxID: ${ord.trxId}` : ''})`
-    );
-    return `https://wa.me/${waClean}?text=${txt}`;
-  };
-
   const normExtUrl = (raw?: string, isTg?: boolean) => {
     const u = String(raw || '').trim();
     if (!u || u === '#') return '';
@@ -997,380 +938,415 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
     if (!/^https?:\/\//i.test(u) && !u.startsWith('/')) return `https://${u}`;
     return u;
   };
-  const brandName = siteSettings?.siteName || 'Crazy_top_up (24)';
-  const brandLogo = siteSettings?.logoUrl || '/Main logo.jpg';
-  const tgChannelHref = normExtUrl(siteSettings?.telegramChannel || supportConfig.telegram, true) || 'https://t.me/crazy_top_up_24';
+
+  const brandName = siteSettings?.siteName || 'Crazy_Top_Up (24)';
+  const brandLogo = siteSettings?.logoUrl
+    ? siteSettings.logoUrl.startsWith('/') || /^https?:\/\//i.test(siteSettings.logoUrl)
+      ? siteSettings.logoUrl
+      : `/${siteSettings.logoUrl}`
+    : STORE_ASSET_IMAGES.mainLogo;
+  const tgChannelHref =
+    normExtUrl(siteSettings?.telegramChannel || supportConfig.telegram, true) ||
+    'https://t.me/crazy_top_up_24';
   const tgGroupHref = normExtUrl(siteSettings?.telegramGroup, true) || tgChannelHref;
   const ytChannelHref = normExtUrl(siteSettings?.youtubeChannel, false);
+  const waClean = (supportConfig.whatsapp || '8801700000024').replace(/[^0-9]/g, '');
+
+  const buildOrderWaHref = (ord: OrderRecord) => {
+    const txt = encodeURIComponent(
+      `হ্যালো ${brandName} সাপোর্ট,\nআমার অর্ডার আইডি: ${ord.id} (${ord.status || 'Pending'})\nগেম: ${ord.gameName} (${ord.packageLabel})\nUID: ${ord.playerUid}\nটাকা: ৳${ord.finalPrice} (${ord.paymentMethod}${ord.trxId ? `, TrxID: ${ord.trxId}` : ''})`
+    );
+    return `https://wa.me/${waClean}?text=${txt}`;
+  };
+
+  const primaryFfCards = useMemo(() => {
+    const configuredCards = siteSettings?.productCards || [];
+    return PRIMARY_FF_CARD_IDS.map((id) => {
+      const game = gamesList.find((g) => g.id === id);
+      const custom = configuredCards.find((c) => c.id === id);
+      const fallbackTitle =
+        id === 'ff-likes'
+          ? 'FF Likes'
+          : id === 'uid-topup'
+          ? 'UID Topup (BD)'
+          : id === 'weekly-monthly'
+          ? 'Weekly/Monthly'
+          : id === 'weekly-lite'
+          ? 'Weekly Lite'
+          : id === 'level-up-pass'
+          ? 'Level Up Pass'
+          : 'Indonesia Server';
+      return {
+        id,
+        title: custom?.title || game?.name || fallbackTitle,
+        imageUrl: resolveCardImageUrl(id, custom?.imageUrl),
+        active: game?.active !== false,
+      };
+    });
+  }, [gamesList, siteSettings?.productCards]);
+
+  const guildCard = useMemo(() => {
+    const configured = siteSettings?.productCards?.find((c) => c.id === 'guild-glory-bot');
+    const game = gamesList.find((g) => g.id === 'guild-glory-bot');
+    return {
+      id: 'guild-glory-bot',
+      title: configured?.title || game?.name || 'Guild Glory Bot',
+      imageUrl: resolveCardImageUrl('guild-glory-bot', configured?.imageUrl),
+      active: game?.active !== false,
+    };
+  }, [gamesList, siteSettings?.productCards]);
+
+  const uidCheckerCardImg = useMemo(() => {
+    const configured = siteSettings?.productCards?.find((c) => c.id === 'uid-checker');
+    return resolveCardImageUrl('uid-checker', configured?.imageUrl);
+  }, [siteSettings?.productCards]);
+
+  const secondaryGames = useMemo(
+    () => gamesList.filter((g) => SECONDARY_GAME_IDS.includes(g.id)),
+    [gamesList]
+  );
+
+  const paymentOptions = useMemo(() => {
+    const list = [
+      { id: 'Wallet Pay', label: 'Wallet Pay', sub: `Balance ৳${walletBalanceBdt}` },
+      { id: 'Instant Pay', label: 'Instant Pay', sub: 'Nagad · Rocket · Upay' },
+    ];
+    if (uddoktapayEnabled) {
+      list.push({ id: 'UddoktaPay', label: 'UddoktaPay', sub: '⚡ 1-Sec Auto Verify' });
+    }
+    list.push(
+      { id: 'bKash', label: 'bKash', sub: 'Send Money · TrxID' },
+      { id: 'Nagad', label: 'Nagad', sub: 'Send Money · TrxID' },
+      { id: 'Rocket', label: 'Rocket', sub: 'DBBL · TrxID' }
+    );
+    return list;
+  }, [uddoktapayEnabled, walletBalanceBdt]);
+
+  const activeCategoryImg = useMemo(() => {
+    const configured = siteSettings?.productCards?.find((c) => c.id === selectedGame.id);
+    return resolveCardImageUrl(selectedGame.id, configured?.imageUrl);
+  }, [selectedGame.id, siteSettings?.productCards]);
 
   const flashRemaining =
     flashSaleLive && flashSale?.endsAt ? formatOfferExpiry(flashSale.endsAt, nowTick) : '';
 
+  const openAddMoney = (initialAmt: number | null = null) => {
+    soundEngine.playClick();
+    if (!currentUser) {
+      onOpenSignIn();
+      return;
+    }
+    setWalletInitialStep(1);
+    setWalletInitialAmountBdt(initialAmt);
+    setPendingWalletCheckout(null);
+    setIsWalletModalOpen(true);
+  };
+
   return (
-    <div id="top" className={`min-h-screen max-w-full overflow-x-clip overscroll-x-none ${themeTokens.pageBg} text-slate-100 flex flex-col transition-colors duration-300`}>
+    <div
+      id="top"
+      className="min-h-screen bg-[#f5f8ff] text-[#0f172a] flex flex-col relative overflow-x-clip"
+    >
       <OfflineIndicator />
 
-      {/* Subtle Atmospheric Table/Arena Background */}
+      {/* Subtle ambient background gradients matching FFX */}
       <div
-        className="fixed inset-0 pointer-events-none opacity-45"
+        className="fixed inset-0 pointer-events-none z-0"
         style={{
-          background: useAdminTheme
-            ? `radial-gradient(ellipse at 50% 0%, rgba(${adminPalette.rgbStr}, 0.24) 0%, rgba(12, 17, 24, 0) 62%)`
-            : themeTokens.glow,
+          backgroundImage:
+            'radial-gradient(600px 400px at 90% -5%, rgba(37, 99, 235, 0.12), transparent 70%), radial-gradient(500px 500px at -10% 45%, rgba(96, 165, 250, 0.13), transparent 70%)',
         }}
       />
 
-      {/* 3-ZONE TOP BAR */}
-      <header className={`sticky top-0 z-30 border-b border-slate-800/90 ${themeTokens.headerBg} backdrop-blur-md`}>
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
-          <a
-            href="#top"
-            className="inline-flex items-center gap-2 font-display-game text-base sm:text-2xl font-extrabold tracking-wide text-white whitespace-nowrap shrink-0"
-          >
-            <img
-              src={brandLogo}
-              alt={brandName}
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = '/Main logo.jpg';
+      {/* STICKY LIGHT TOP HEADER */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#e1e8f5]">
+        <div className="max-w-[1000px] mx-auto px-3 sm:px-4 h-[68px] flex items-center justify-between gap-2">
+          {/* Left: Brand Logo + Name */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setView('home');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover border shrink-0"
-              style={{ borderColor: useAdminTheme ? `rgba(${adminPalette.rgbStr}, 0.65)` : undefined }}
-            />
-            <span>{brandName}</span>
-          </a>
-
-          <nav className="hidden lg:flex items-center gap-4 text-sm font-medium text-slate-300">
-            {gamesList.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => handleGameSwitch(g.id)}
-                style={
-                  selectedGameId === g.id && useAdminTheme
-                    ? { color: adminPalette.light }
-                    : undefined
-                }
-                className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                  selectedGameId === g.id
-                    ? `${useAdminTheme ? '' : themeTokens.accentText} font-semibold`
-                    : 'hover:text-white'
-                } ${g.active === false ? 'opacity-60' : ''}`}
-              >
-                <span>{g.name}</span>
-                {g.active === false && (
-                  <span className="text-[9px] uppercase font-extrabold px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/30">
-                    Paused
-                  </span>
-                )}
-              </button>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Theme Color Swatches */}
-            <div
-              className="hidden md:inline-flex items-center gap-1 px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700/80 shrink-0"
-              title="Color Theme"
+              className="inline-flex items-center gap-2 shrink-0 cursor-pointer"
             >
-              <Palette className="w-3.5 h-3.5 text-slate-400 mr-0.5" />
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setUseAdminTheme(true);
+              <img
+                src={brandLogo}
+                alt={brandName}
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = STORE_ASSET_IMAGES.mainLogo;
                 }}
-                aria-label="Site Theme Color"
-                title={`Site Theme (${adminPalette.primary})`}
-                style={{ backgroundColor: adminPalette.primary }}
-                className={`w-3.5 h-3.5 rounded-full cursor-pointer transition-transform ${
-                  useAdminTheme ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'
-                }`}
+                className="h-10 w-10 rounded-xl object-cover border border-[#e1e8f5] shadow-xs"
               />
-              {(['violet', 'gold', 'blue', 'crimson'] as StoreTheme[]).map((th) => (
-                <button
-                  key={th}
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setUseAdminTheme(false);
-                    setStoreTheme(th);
-                  }}
-                  aria-label={THEME_CONFIG[th].label}
-                  title={THEME_CONFIG[th].label}
-                  className={`w-3.5 h-3.5 rounded-full cursor-pointer transition-transform ${THEME_CONFIG[th].dot} ${
-                    !useAdminTheme && storeTheme === th
-                      ? 'ring-2 ring-white scale-110'
-                      : 'opacity-60 hover:opacity-100'
-                  }`}
-                />
-              ))}
-            </div>
-
-            {currentUser ? (
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setWalletInitialStep(1);
-                    setWalletInitialAmountBdt(null);
-                    setPendingWalletCheckout(null);
-                    setIsWalletModalOpen(true);
-                  }}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer"
-                  title="Open Wallet & Add Money"
-                >
-                  <Wallet className="w-3.5 h-3.5" />
-                  <span className="font-mono-num">৳{walletBalanceBdt}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setIsAccountModalOpen(true);
-                  }}
-                  style={useAdminTheme ? { color: adminPalette.light } : undefined}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-xs font-semibold ${
-                    useAdminTheme ? '' : themeTokens.accentText
-                  } whitespace-nowrap shrink-0 cursor-pointer`}
-                  title="Open My Account & Rank Journey"
-                >
-                  {currentUser.photoURL ? (
-                    <img
-                      src={currentUser.photoURL}
-                      alt={currentUser.name}
-                      referrerPolicy="no-referrer"
-                      className="w-4 h-4 rounded-full object-cover"
-                    />
-                  ) : (
-                    <UserCheck className="w-3.5 h-3.5" />
-                  )}
-                  <span className="hidden md:inline max-w-[110px] truncate">{currentUser.name}</span>
-                  <span className="md:hidden">Account</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    onSignOut();
-                  }}
-                  className="inline-flex items-center gap-1 px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  title="Sign Out"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                </button>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setIsBrandShowcaseOpen(true);
+              }}
+              className="text-left min-w-0 cursor-pointer group"
+            >
+              <div className="font-extrabold text-[15px] sm:text-[17px] tracking-tight text-[#0f172a] group-hover:text-blue-600 transition-colors truncate">
+                {brandName}
               </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  onOpenSignIn();
-                }}
-                style={
-                  useAdminTheme
-                    ? {
-                        borderColor: `rgba(${adminPalette.rgbStr}, 0.55)`,
-                        color: adminPalette.light,
-                      }
-                    : undefined
-                }
-                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border ${
-                  useAdminTheme ? '' : themeTokens.signInBtn
-                } text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer`}
-              >
-                <LogIn className="w-4 h-4" />
-                <span>Sign In</span>
-              </button>
-            )}
+              <div className="text-[10.5px] font-semibold text-blue-600 hidden sm:block">
+                2 Sec Instant Free Fire Top-Up
+              </div>
+            </button>
+          </div>
 
+          {/* Center: Desktop Nav Pills */}
+          <nav className="hidden md:flex items-center gap-1 text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setView('home');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`px-3 py-2 rounded-full transition-colors cursor-pointer ${
+                view === 'home'
+                  ? 'bg-blue-50 text-blue-600'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              Home
+            </button>
+            <button
+              type="button"
+              onClick={() => openProductPage('uid-topup')}
+              className={`px-3 py-2 rounded-full transition-colors cursor-pointer ${
+                view === 'product'
+                  ? 'bg-blue-50 text-blue-600'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              Top-Up
+            </button>
             <button
               type="button"
               onClick={() => {
                 soundEngine.playClick();
                 onOpenSpinModal('spin');
               }}
-              style={
-                useAdminTheme
-                  ? {
-                      background: `linear-gradient(90deg, ${adminPalette.accent}, ${adminPalette.primary})`,
-                      color: adminPalette.onPrimary,
-                    }
-                  : undefined
-              }
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg ${
-                useAdminTheme ? 'hover:brightness-110' : `bg-gradient-to-r ${themeTokens.ctaGrad}`
-              } text-xs sm:text-sm font-extrabold shadow-md transition-all whitespace-nowrap shrink-0 cursor-pointer`}
+              className="px-3 py-2 rounded-full text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Disc3 className="w-4 h-4" />
-              <span className="hidden sm:inline">Spin &amp; Win</span>
-              <span className="sm:hidden">Spin</span>
-              <span className="font-mono-num">{totalSpinsAvailable}</span>
+              <Disc3 className="w-3.5 h-3.5 text-amber-600" />
+              <span>Spin &amp; Win</span>
+              {totalSpinsAvailable > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px] font-black">
+                  {totalSpinsAvailable}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setView('orders');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`px-3 py-2 rounded-full transition-colors cursor-pointer inline-flex items-center gap-1 ${
+                view === 'orders'
+                  ? 'bg-blue-50 text-blue-600'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              <span>My Orders</span>
+              {orders.length > 0 && (
+                <span className="px-1.5 rounded-full bg-blue-600 text-white text-[10px]">
+                  {orders.length}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setView('codes');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`px-3 py-2 rounded-full transition-colors cursor-pointer inline-flex items-center gap-1 ${
+                view === 'codes'
+                  ? 'bg-blue-50 text-blue-600'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              <span>My Codes</span>
+              {unusedOffers.length > 0 && (
+                <span className="px-1.5 rounded-full bg-emerald-600 text-white text-[10px]">
+                  {unusedOffers.length}
+                </span>
+              )}
+            </button>
+          </nav>
+
+          {/* Right Controls: Spin mobile icon, Wallet Pill, Notice Bell, Admin, Avatar/Login */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Compact Spin Trigger visible on mobile too */}
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                onOpenSpinModal('spin');
+              }}
+              title="Spin & Win"
+              className="md:hidden relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-amber-50 border border-amber-300 text-amber-600 cursor-pointer"
+            >
+              <Disc3 className="w-5 h-5" />
+              {totalSpinsAvailable > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-black flex items-center justify-center border-2 border-white">
+                  {totalSpinsAvailable}
+                </span>
+              )}
             </button>
 
-            <PWAInstallButton
-              appDownloadMode={siteSettings?.appDownloadMode}
-              appDownloadUrl={siteSettings?.appDownloadUrl}
-              logoUrl={brandLogo}
-              siteName={brandName}
-            />
+            {/* Wallet Pill matching FFX */}
+            <button
+              type="button"
+              onClick={() => openAddMoney(null)}
+              style={ctaGradientStyle}
+              className="inline-flex items-center gap-1.5 h-[40px] px-3.5 rounded-full text-white font-bold text-sm shadow-[0_8px_18px_-6px_rgba(37,99,235,0.6)] hover:brightness-105 active:scale-95 transition-all cursor-pointer"
+            >
+              <Wallet className="w-4 h-4 shrink-0" />
+              <span className="font-mono-num">{walletBalanceBdt}৳</span>
+            </button>
 
+            {/* Notice Bell */}
+            {siteSettings?.popupText && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setWelcomePopupOpen(true);
+                }}
+                aria-label="Store Notice"
+                className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#eff6ff] border border-[#dbeafe] text-blue-600 hover:bg-blue-100 transition-colors cursor-pointer"
+              >
+                <Bell className="w-4 h-4" />
+              </button>
+            )}
+
+            {/* Admin Portal */}
             <a
               href="/admin.html"
-              title="Admin Control Panel"
-              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+              title="Admin Panel"
+              aria-label="Admin Panel"
+              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 transition-colors"
             >
-              <Shield
-                className={`w-3.5 h-3.5 ${useAdminTheme ? '' : themeTokens.accentText}`}
-                style={useAdminTheme ? { color: adminPalette.light } : undefined}
-              />
-              <span className="hidden sm:inline">Admin</span>
+              <Shield className="w-4 h-4" />
             </a>
+
+            {/* User Avatar or Sign In */}
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                if (currentUser) {
+                  setIsAccountModalOpen(true);
+                } else {
+                  onOpenSignIn();
+                }
+              }}
+              aria-label={currentUser ? 'My Account' : 'Sign In'}
+              style={ctaGradientStyle}
+              className="w-[40px] h-[40px] rounded-full p-[2px] shadow-[0_6px_14px_-4px_rgba(37,99,235,0.5)] hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+            >
+              <span className="w-full h-full rounded-full bg-[#eff6ff] flex items-center justify-center overflow-hidden text-blue-600">
+                {currentUser?.photoURL ? (
+                  <img
+                    src={currentUser.photoURL}
+                    alt={currentUser.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : currentUser ? (
+                  <span className="font-extrabold text-sm text-blue-700">
+                    {currentUser.name.charAt(0).toUpperCase()}
+                  </span>
+                ) : (
+                  <User className="w-5 h-5" />
+                )}
+              </span>
+            </button>
           </div>
         </div>
       </header>
 
-      {uddoktaReturnResult && (
-        <div className="max-w-6xl mx-auto px-4 pt-3">
+      {/* MAIN CONTAINER */}
+      <div className="relative z-10 flex-1 w-full max-w-[1000px] mx-auto px-4">
+        {/* Announcement Strip */}
+        {announcement?.active && announcement.text && (
+          <div className="mt-3 rounded-2xl bg-white border border-[#dbeafe] px-3.5 py-2 flex items-center gap-2.5 shadow-xs">
+            <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold uppercase tracking-wide shrink-0">
+              {announcement.tagLabel || 'NOTICE'}
+            </span>
+            <p className="text-xs font-semibold text-slate-700 truncate flex-1">
+              {announcement.text}
+            </p>
+            {flashSaleLive && flashSale && (
+              <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-extrabold shrink-0">
+                <Flame className="w-3.5 h-3.5 text-amber-500" />
+                +{flashSale.extraPercent}% OFF ({flashRemaining})
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* UddoktaPay Return Notification Banner */}
+        {uddoktaReturnResult && (
           <div
-            className={`rounded-xl border px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm font-bold ${
+            className={`mt-3 rounded-2xl border p-3.5 flex items-center justify-between gap-3 ${
               uddoktaReturnResult.status === 'success'
-                ? 'border-emerald-500/45 bg-emerald-950/50 text-emerald-200'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                 : uddoktaReturnResult.status === 'pending'
-                ? 'border-amber-500/45 bg-amber-950/50 text-amber-200'
-                : 'border-red-500/45 bg-red-950/50 text-red-200'
+                ? 'bg-amber-50 border-amber-200 text-amber-900'
+                : 'bg-red-50 border-red-200 text-red-900'
             }`}
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <Zap className="w-4 h-4 shrink-0" />
-              <span>
-                {uddoktaReturnResult.status === 'success'
-                  ? uddoktaReturnResult.kind === 'wallet'
-                    ? `✅ UddoktaPay পেমেন্ট অটো-ভেরিফাই সফল! আপনার ওয়ালেটে টাকা যোগ হয়েছে${uddoktaReturnResult.refId ? ` (${uddoktaReturnResult.refId})` : ''}।`
-                    : `✅ UddoktaPay পেমেন্ট ১ সেকেন্ডে অটো-ভেরিফাই সফল! আপনার অর্ডার${uddoktaReturnResult.refId ? ` (${uddoktaReturnResult.refId})` : ''} প্রসেসিং হচ্ছে।`
-                  : uddoktaReturnResult.status === 'pending'
-                  ? '⏳ আপনার UddoktaPay পেমেন্টটি পেন্ডিং আছে — অল্প সময়ের মধ্যেই অটো আপডেট হবে।'
-                  : uddoktaReturnResult.status === 'cancelled'
-                  ? '⚠️ UddoktaPay পেমেন্ট বাতিল করা হয়েছে।'
-                  : '❌ UddoktaPay পেমেন্ট ভেরিফাই করা যায়নি। আবার চেষ্টা করুন।'}
-              </span>
+            <div className="text-xs font-bold">
+              {uddoktaReturnResult.status === 'success'
+                ? uddoktaReturnResult.kind === 'wallet'
+                  ? `✅ ওয়ালেটে ৳${uddoktaReturnResult.deposit?.amountBdt || 0} যোগ হয়েছে!`
+                  : `✅ অর্ডার সম্পন্ন! (${uddoktaReturnResult.order?.packageLabel || ''})`
+                : uddoktaReturnResult.status === 'pending'
+                ? '⏳ পেমেন্ট যাচাই চলছে — অনুগ্রহ করে কয়েক সেকেন্ড অপেক্ষা করুন।'
+                : '❌ পেমেন্ট বাতিল বা ব্যর্থ হয়েছে।'}
             </div>
             {onDismissUddoktaReturn && (
               <button
                 type="button"
                 onClick={onDismissUddoktaReturn}
-                aria-label="Dismiss payment status"
-                className="p-1 rounded-lg hover:bg-white/10 shrink-0 cursor-pointer"
+                className="p-1 rounded-lg hover:bg-black/5 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
           </div>
-        </div>
-      )}
+        )}
 
-      {/* LIVE WINNERS NOTIFICATION BAR */}
-      {recentWinners.length > 0 && (
-        <div className="relative z-20 border-b border-slate-800/80 bg-[#0f1621]/95 py-2 overflow-hidden winner-ticker-mask">
-          <MarqueeTrack
-            speedPxPerSec={48}
-            className="text-xs font-semibold text-slate-300"
-            groupClassName="gap-8 pr-8"
-            renderGroup={(dupIdx) =>
-              recentWinners.map((w) => (
-                <span
-                  key={`${dupIdx}-${w.id}`}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <span>🎉</span>
-                  <span className="text-amber-300 font-bold">{w.userName}</span>
-                  <span>just won</span>
-                  <span className="text-emerald-300 font-bold">{w.rewardTitle}</span>
-                  <span className="text-slate-600 mx-1">·</span>
-                </span>
-              ))
-            }
-          />
-        </div>
-      )}
-
-      {/* LIVE ANNOUNCEMENT / NOTICE BAR */}
-      {announcement?.active && announcement.text.trim() && (
-        <div className="relative z-20 border-b border-sky-500/30 bg-gradient-to-r from-sky-950/85 via-[#0f1b2d] to-sky-950/85 px-4 py-2">
-          <div className="max-w-6xl mx-auto flex items-center gap-2.5 text-xs">
-            <span className="relative z-10 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/45 text-sky-300 text-[10px] font-extrabold uppercase tracking-wider shrink-0">
-              <Megaphone className="w-3 h-3" />
-              {announcement.tagLabel || 'NOTICE'}
-            </span>
-            <div className="min-w-0 flex-1 overflow-hidden winner-ticker-mask">
-              <MarqueeTrack
-                speedPxPerSec={42}
-                className="items-center"
-                groupClassName="gap-10 pr-10 min-w-[280px] sm:min-w-[420px]"
-                renderGroup={() => (
-                  <span className="inline-flex items-center gap-2 text-sky-100 font-semibold whitespace-nowrap leading-snug">
-                    <span>{announcement.text}</span>
-                    <span className="text-sky-400/60 font-bold" aria-hidden="true">•</span>
-                  </span>
-                )}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* HAPPY HOUR / FLASH SALE BAR */}
-      {flashSaleLive && flashSale && (
-        <div className="relative z-20 border-b border-amber-500/30 bg-gradient-to-r from-amber-950/70 via-orange-950/60 to-amber-950/70 px-4 py-2">
-          <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 font-extrabold text-amber-200">
-              <Zap className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>{flashSale.title}</span>
-              <span className="text-emerald-300 font-mono-num">
-                (Auto +{flashSale.extraPercent}% OFF at Checkout)
+        {/* Restocked Watchlist Alert */}
+        {restockedWatchPkgs.length > 0 && (
+          <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-emerald-800">
+              <BellRing className="w-4 h-4 text-emerald-600 animate-bounce shrink-0" />
+              <span>
+                Back in Stock: {restockedWatchPkgs.map((p) => p.amountLabel).join(', ')}
               </span>
             </div>
-            {flashRemaining && (
-              <div className="font-mono-num font-bold text-amber-300">
-                Ends in: {flashRemaining}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* MAIN STOREFRONT CONTAINER */}
-      <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
-        {/* LIVE BACK-IN-STOCK RESTOCK ALERT BANNER */}
-        {restockedWatchPkgs.length > 0 && (
-          <div className="mb-6 rounded-2xl border border-emerald-400/60 bg-gradient-to-r from-emerald-950/80 via-emerald-900/45 to-slate-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-applied-celebrate">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-400/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
-                <BellRing className="w-5 h-5 animate-bounce" />
-              </div>
-              <div>
-                <div className="text-sm font-extrabold text-emerald-200">
-                  🔔 Your watched package is back in stock!
-                </div>
-                <div className="text-xs text-slate-300 mt-0.5">
-                  {restockedWatchPkgs.map((p) => p.amountLabel).join(', ')} — Ready to order now.
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
-                  const target = restockedWatchPkgs[0];
-                  soundEngine.playClick();
-                  setSelectedGameId(target.gameId);
-                  setSelectedPkgId(target.id);
-                  setDismissedRestockIds((prev) => [...prev, target.id]);
-                  onToggleWatchlist(target.id);
+                  const first = restockedWatchPkgs[0];
+                  openProductPage(first.gameId);
+                  setSelectedPkgId(first.id);
                 }}
-                className="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold cursor-pointer"
+                className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold cursor-pointer"
               >
-                Order Now →
+                Order Now
               </button>
               <button
                 type="button"
@@ -1380,8 +1356,7 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
                     ...restockedWatchPkgs.map((p) => p.id),
                   ])
                 }
-                aria-label="Dismiss alert"
-                className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                className="p-1 text-emerald-700 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1389,730 +1364,692 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
           </div>
         )}
 
-        {/* Mobile Quick Theme Bar */}
-        <div className="flex md:hidden items-center justify-between gap-2 mb-4 px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800 text-xs">
-          <span className="text-slate-400 font-semibold flex items-center gap-1.5">
-            <Palette className="w-3.5 h-3.5" />
-            Theme:{' '}
-            <b
-              className={useAdminTheme ? '' : themeTokens.accentText}
-              style={useAdminTheme ? { color: adminPalette.light } : undefined}
+        {/* ============================================================
+            VIEW 1: HOME STOREFRONT (Restored FFX Layout + Spin Inside)
+           ============================================================ */}
+        {view === 'home' && (
+          <main className="pb-10">
+            {/* 1. HERO BANNER SLIDER */}
+            <section
+              className="mt-4 relative rounded-[24px] overflow-hidden border-[1.5px] border-[#1e293b] shadow-[0_4px_0_#1e293b,0_16px_36px_-12px_rgba(17,24,39,0.28)] bg-[#050d24] select-none"
+              aria-label="Promotional Hero Banners"
             >
-              {useAdminTheme ? 'Site Theme' : themeTokens.label}
-            </b>
-          </span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setUseAdminTheme(true)}
-              style={{ backgroundColor: adminPalette.primary }}
-              className={`w-4 h-4 rounded-full ${useAdminTheme ? 'ring-2 ring-white' : 'opacity-50'}`}
-              aria-label="Site Theme Color"
-            />
-            {(['violet', 'gold', 'blue', 'crimson'] as StoreTheme[]).map((th) => (
-              <button
-                key={th}
-                type="button"
-                onClick={() => {
-                  setUseAdminTheme(false);
-                  setStoreTheme(th);
-                }}
-                className={`w-4 h-4 rounded-full ${THEME_CONFIG[th].dot} ${
-                  !useAdminTheme && storeTheme === th ? 'ring-2 ring-white' : 'opacity-50'
-                }`}
-                aria-label={THEME_CONFIG[th].label}
-              />
-            ))}
-          </div>
-        </div>
+              <div
+                className="flex transition-transform duration-500 ease-out"
+                style={{ transform: `translateX(-${heroImgSlideIdx * 100}%)` }}
+              >
+                {visibleHeroBanners.map((slide, idx) => (
+                  <div
+                    key={slide.id || idx}
+                    className="w-full shrink-0 aspect-[2/1] sm:aspect-[2.1/1] relative cursor-pointer"
+                    onClick={() => {
+                      const lk = String(slide.linkUrl || '').trim();
+                      if (lk === '#weekly-monthly') {
+                        openProductPage('weekly-monthly');
+                      } else if (lk === '#spin') {
+                        onOpenSpinModal('spin');
+                      } else if (lk.startsWith('http')) {
+                        window.open(lk, '_blank', 'noopener,noreferrer');
+                      } else {
+                        openProductPage('uid-topup');
+                      }
+                    }}
+                  >
+                    <img
+                      src={slide.imageUrl}
+                      alt={slide.alt || `Banner ${idx + 1}`}
+                      className="w-full h-full object-cover block"
+                      draggable={false}
+                    />
+                  </div>
+                ))}
+              </div>
 
-        {/* Promotional Hero / Spin Banner */}
-        <section
-          style={
-            useAdminTheme
-              ? {
-                  background: `linear-gradient(110deg, ${adminPalette.darkTint} 0%, rgba(${adminPalette.rgbStr}, 0.16) 55%, #121923 100%)`,
-                  borderColor: `rgba(${adminPalette.rgbStr}, 0.32)`,
-                }
-              : undefined
-          }
-          className={`rounded-2xl border border-slate-800 ${
-            useAdminTheme ? '' : `bg-gradient-to-r ${themeTokens.heroBg}`
-          } p-5 sm:p-7 mb-7 flex flex-col md:flex-row md:items-center justify-between gap-6`}
-        >
-          <div className="max-w-xl">
-            <div
-              style={useAdminTheme ? { color: adminPalette.light } : undefined}
-              className={`text-xs font-semibold ${
-                useAdminTheme ? '' : themeTokens.accentText
-              } uppercase tracking-wider`}
-            >
-              Instant Discounts · {walletCashbackPercent}% Wallet Cashback · VIP Perks
+              {visibleHeroBanners.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous banner"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setHeroImgSlideIdx(
+                        (prev) =>
+                          (prev - 1 + visibleHeroBanners.length) % visibleHeroBanners.length
+                      );
+                    }}
+                    className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 text-white items-center justify-center backdrop-blur-xs cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next banner"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setHeroImgSlideIdx((prev) => (prev + 1) % visibleHeroBanners.length);
+                    }}
+                    className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 text-white items-center justify-center backdrop-blur-xs cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                  <div className="absolute left-0 right-0 bottom-3 flex justify-center gap-1.5 z-10">
+                    {visibleHeroBanners.map((s, i) => (
+                      <button
+                        key={s.id || i}
+                        type="button"
+                        aria-label={`Slide ${i + 1}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setHeroImgSlideIdx(i);
+                        }}
+                        className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                          heroImgSlideIdx === i
+                            ? 'w-8 bg-white shadow-[0_2px_8px_rgba(37,99,235,0.85)]'
+                            : 'w-4 bg-white/45 hover:bg-white/75'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </section>
+
+            {/* 2. QUICK LINKS STRIP (Single crisp 3-col row matching FFX) */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-2.5 mt-3.5">
+              <a
+                href={tgChannelHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-3 rounded-2xl bg-white border border-[#e1e8f5] shadow-[0_2px_8px_rgba(20,40,90,0.05)] hover:border-blue-300 hover:shadow-md transition-all min-w-0"
+              >
+                <span
+                  style={ctaGradientStyle}
+                  className="w-6 h-6 sm:w-7 sm:h-7 rounded-full text-white flex items-center justify-center shrink-0"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                </span>
+                <span className="text-[11.5px] sm:text-[12.5px] font-bold text-[#0f172a] truncate">
+                  Telegram
+                </span>
+              </a>
+
+              <a
+                href={tgGroupHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-3 rounded-2xl bg-white border border-[#e1e8f5] shadow-[0_2px_8px_rgba(20,40,90,0.05)] hover:border-blue-300 hover:shadow-md transition-all min-w-0"
+              >
+                <span
+                  style={ctaGradientStyle}
+                  className="w-6 h-6 sm:w-7 sm:h-7 rounded-full text-white flex items-center justify-center shrink-0"
+                >
+                  <Users className="w-3.5 h-3.5" />
+                </span>
+                <span className="text-[11.5px] sm:text-[12.5px] font-bold text-[#0f172a] truncate">
+                  Join Group
+                </span>
+              </a>
+
+              {ytChannelHref ? (
+                <a
+                  href={ytChannelHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-3 rounded-2xl bg-white border border-[#e1e8f5] shadow-[0_2px_8px_rgba(20,40,90,0.05)] hover:border-red-300 hover:shadow-md transition-all min-w-0"
+                >
+                  <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
+                    <Youtube className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="text-[11.5px] sm:text-[12.5px] font-bold text-[#0f172a] truncate">
+                    YouTube
+                  </span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onOpenSpinModal('spin');
+                  }}
+                  className="flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-[0_4px_12px_-4px_rgba(245,158,11,0.55)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer min-w-0"
+                >
+                  <Disc3 className="w-4 h-4 shrink-0" />
+                  <span className="text-[11.5px] sm:text-[12.5px] font-extrabold truncate">
+                    Spin {totalSpinsAvailable > 0 ? `(${totalSpinsAvailable})` : '& Win'}
+                  </span>
+                </button>
+              )}
             </div>
-            <h1 className="font-display-game text-3xl sm:text-4xl font-black text-white mt-1 tracking-tight text-balance">
-              Game Top-Up Store &amp; Spin Discount Wheel
-            </h1>
-            <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-              Spin daily for instant discounts, stack VIP Rank &amp; Promo Codes at checkout, and pay via bKash/Nagad/Rocket or instant Crazy Wallet cashback.
-            </p>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                onOpenSpinModal('spin');
-              }}
-              style={
-                useAdminTheme
-                  ? {
-                      background: `linear-gradient(90deg, ${adminPalette.accent}, ${adminPalette.primary})`,
-                      color: adminPalette.onPrimary,
-                    }
-                  : undefined
-              }
-              className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl ${
-                useAdminTheme ? 'hover:brightness-110' : themeTokens.primaryBtn
-              } text-sm font-extrabold shadow-lg transition-colors whitespace-nowrap cursor-pointer`}
-            >
-              <Sparkles className="w-4 h-4" />
-              Open Spin Wheel ({totalSpinsAvailable})
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                onOpenSpinModal('boxes');
-              }}
-              className={`inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                recentOfferIds.length > 0 ? 'animate-offer-pulse' : ''
-              }`}
-            >
-              <Tag className="w-4 h-4 text-sky-400" />
-              My Offers ({unusedOffers.length})
-            </button>
-            {currentUser && (
+            {/* 3. FREE FIRE TOPUP — 6-CARD COMIC GRID (Exact FFX Design) */}
+            <div className="flex items-center gap-3 mt-7 mb-4">
+              <span
+                style={{
+                  background: `linear-gradient(#93c5fd, ${primaryColor})`,
+                }}
+                className="w-[5px] h-7 rounded-full shrink-0"
+              />
+              <h2 className="text-[20px] sm:text-[22px] font-black tracking-tight text-[#0f172a]">
+                <span
+                  style={{
+                    background: `linear-gradient(90deg, ${accentColor}, ${primaryColor})`,
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                  }}
+                >
+                  FREE FIRE TOPUP
+                </span>
+              </h2>
+              <div className="flex-1 h-px bg-gradient-to-r from-[#e1e8f5] to-transparent" />
+            </div>
+
+            <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
+              {primaryFfCards.map((card) => (
+                <button
+                  key={card.id}
+                  type="button"
+                  onClick={() => openProductPage(card.id)}
+                  className="group relative text-left rounded-[20px] overflow-hidden bg-white border-[1.8px] border-[#111827] shadow-[0_5px_0_#111827,0_10px_20px_-3px_rgba(17,24,39,0.22)] hover:-translate-y-1 hover:shadow-[0_8px_0_#111827,0_18px_28px_-4px_rgba(17,24,39,0.3)] active:translate-y-[3px] active:shadow-[0_2px_0_#111827] transition-all cursor-pointer flex flex-col"
+                >
+                  <div className="aspect-square w-full bg-[#e8f0fe] overflow-hidden relative">
+                    <img
+                      src={card.imageUrl}
+                      alt={card.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      loading="lazy"
+                    />
+                    {card.active === false && (
+                      <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-black uppercase">
+                        Paused
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-h-[46px] px-1.5 py-2 flex items-center justify-center gap-1 text-center">
+                    <span className="text-[11px] sm:text-[11.5px] font-extrabold text-[#111827] uppercase tracking-tight leading-tight">
+                      {card.title}
+                    </span>
+                    <VerifiedBadgeSvg className="w-3.5 h-3.5" />
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* 4A. UID CHECKER SECTION (Exact FFX Heading) */}
+            <div className="flex items-center gap-3 mt-8 mb-4">
+              <span
+                style={{
+                  background: `linear-gradient(#93c5fd, ${primaryColor})`,
+                }}
+                className="w-[5px] h-7 rounded-full shrink-0"
+              />
+              <h2 className="text-[20px] sm:text-[22px] font-black tracking-tight text-[#0f172a]">
+                <span
+                  style={{
+                    background: `linear-gradient(90deg, ${accentColor}, ${primaryColor})`,
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                  }}
+                >
+                  UID CHECKER
+                </span>
+              </h2>
+              <div className="flex-1 h-px bg-gradient-to-r from-[#e1e8f5] to-transparent" />
+            </div>
+
+            <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
+              {/* UID Checker Card */}
               <button
                 type="button"
                 onClick={() => {
                   soundEngine.playClick();
-                  setWalletInitialStep(1);
-                  setWalletInitialAmountBdt(null);
-                  setPendingWalletCheckout(null);
-                  setIsWalletModalOpen(true);
+                  setView('uid-checker');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-sm font-bold transition-colors whitespace-nowrap cursor-pointer"
+                className="group relative text-left rounded-[20px] overflow-hidden bg-white border-[1.8px] border-[#111827] shadow-[0_5px_0_#111827,0_10px_20px_-3px_rgba(17,24,39,0.22)] hover:-translate-y-1 hover:shadow-[0_8px_0_#111827] active:translate-y-[3px] transition-all cursor-pointer flex flex-col"
               >
-                <PlusCircle className="w-4 h-4" />
-                Add Money (৳{walletBalanceBdt})
-              </button>
-            )}
-            <a
-              href="#spend-leaderboard"
-              onClick={() => soundEngine.playClick()}
-              className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-sm font-bold transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <Trophy className="w-4 h-4 text-amber-400" />
-              Top 100 Leaderboard
-            </a>
-          </div>
-        </section>
-
-        {/* IMAGE HERO BANNER SLIDER (Managed via Admin Panel) */}
-        {visibleHeroBanners.length > 0 && (() => {
-          const curSlide = visibleHeroBanners[heroImgSlideIdx % visibleHeroBanners.length] || visibleHeroBanners[0];
-          const slideHref = normExtUrl(curSlide.linkUrl, false);
-          return (
-            <div className="mb-5 relative rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-900 shadow-lg">
-              {slideHref ? (
-                <a href={slideHref} target="_blank" rel="noopener noreferrer" className="block">
+                <div className="aspect-square w-full bg-[#e8f0fe] overflow-hidden relative">
                   <img
-                    src={curSlide.imageUrl}
-                    alt={curSlide.alt || 'Store Banner'}
-                    onError={() =>
-                      setFailedHeroImgs((prev) => ({ ...prev, [curSlide.imageUrl]: true }))
-                    }
-                    className="w-full h-44 sm:h-64 object-cover"
+                    src={uidCheckerCardImg}
+                    alt="UID Checker"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
                   />
-                </a>
-              ) : (
-                <img
-                  src={curSlide.imageUrl}
-                  alt={curSlide.alt || 'Store Banner'}
-                  onError={() =>
-                    setFailedHeroImgs((prev) => ({ ...prev, [curSlide.imageUrl]: true }))
-                  }
-                  className="w-full h-44 sm:h-64 object-cover"
-                />
-              )}
-              {visibleHeroBanners.length > 1 && (
-                <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/45 px-2.5 py-1 rounded-full">
-                  {visibleHeroBanners.map((b, i) => (
-                    <button
-                      key={b.id || i}
-                      type="button"
-                      aria-label={`Banner ${i + 1}`}
-                      onClick={() => setHeroImgSlideIdx(i)}
-                      className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                        i === heroImgSlideIdx % visibleHeroBanners.length
-                          ? 'w-5 bg-white'
-                          : 'w-1.5 bg-white/50'
-                      }`}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })()}
-
-        {/* Quick Social Links Strip (Telegram / Join Group / YouTube) */}
-        <div className="mb-5 grid grid-cols-3 gap-2">
-          <a
-            href={tgChannelHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-xl border border-sky-500/30 bg-sky-950/30 hover:bg-sky-900/40 px-3 py-2 flex items-center justify-center gap-1.5 text-xs font-bold text-sky-300 transition-colors"
-          >
-            <span className="w-4 h-4 rounded-full bg-[#2AABEE] text-white flex items-center justify-center shrink-0">
-              <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M21.5 3.2 2.7 10.6c-1 .4-1 1.2-.2 1.4l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.8c.3-1.2-.5-1.8-1.2-1.5zM8.4 13l9.2-5.8c.4-.3.8-.1.5.2l-7.6 6.9-.3 3.2z"
-                />
-              </svg>
-            </span>
-            <span className="truncate">Telegram</span>
-          </a>
-          <a
-            href={tgGroupHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-xl border border-indigo-500/30 bg-indigo-950/30 hover:bg-indigo-900/40 px-3 py-2 flex items-center justify-center gap-1.5 text-xs font-bold text-indigo-300 transition-colors"
-          >
-            <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">Join Group</span>
-          </a>
-          <a
-            href={ytChannelHref || tgChannelHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-xl border border-rose-500/30 bg-rose-950/30 hover:bg-rose-900/40 px-3 py-2 flex items-center justify-center gap-1.5 text-xs font-bold text-rose-300 transition-colors"
-          >
-            <Sparkles className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">YouTube</span>
-          </a>
-        </div>
-
-        {/* AUTO-SLIDER PROMO BANNER CAROUSEL */}
-        {activeBanners.length > 0 && (() => {
-          const slide = activeBanners[activeBannerIdx % activeBanners.length] || activeBanners[0];
-          const slideTheme =
-            slide.accent === 'emerald'
-              ? {
-                  wrap: 'border-emerald-500/35 from-emerald-950/60 via-[#0f1d24] to-[#121923]',
-                  badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
-                  btn: 'bg-emerald-400 hover:bg-emerald-300 text-slate-950',
-                }
-              : slide.accent === 'blue'
-              ? {
-                  wrap: 'border-sky-500/35 from-sky-950/60 via-[#0e1a2b] to-[#121923]',
-                  badge: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
-                  btn: 'bg-sky-400 hover:bg-sky-300 text-slate-950',
-                }
-              : slide.accent === 'rose'
-              ? {
-                  wrap: 'border-rose-500/35 from-rose-950/60 via-[#22121a] to-[#121923]',
-                  badge: 'bg-rose-500/20 text-rose-300 border-rose-400/40',
-                  btn: 'bg-rose-500 hover:bg-rose-400 text-white',
-                }
-              : {
-                  wrap: 'border-amber-500/35 from-amber-950/55 via-[#1a1812] to-[#121923]',
-                  badge: 'bg-amber-400/20 text-amber-300 border-amber-400/40',
-                  btn: 'bg-amber-400 hover:bg-amber-300 text-slate-950',
-                };
-          return (
-            <div
-              onMouseEnter={() => setBannerPaused(true)}
-              onMouseLeave={() => setBannerPaused(false)}
-              className={`mb-6 rounded-2xl border bg-gradient-to-r ${slideTheme.wrap} p-4 sm:px-6 sm:py-4 transition-all`}
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded border text-[10px] font-extrabold uppercase tracking-wider ${slideTheme.badge}`}
-                  >
-                    {slide.badge}
+                  <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-black uppercase">
+                    Free
                   </span>
-                  <h2 className="text-base sm:text-lg font-extrabold text-white mt-1.5 leading-snug">
-                    {slide.title}
-                  </h2>
-                  <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
-                    {slide.subtitle}
+                </div>
+                <div className="min-h-[46px] px-1.5 py-2 flex items-center justify-center gap-1 text-center">
+                  <span className="text-[11px] sm:text-[11.5px] font-extrabold text-[#111827] uppercase tracking-tight leading-tight">
+                    UID Checker
+                  </span>
+                  <VerifiedBadgeSvg className="w-3.5 h-3.5" />
+                </div>
+              </button>
+            </div>
+
+            {/* 4B. SPECIAL PRODUCT & OTHER GAMES */}
+            <div className="flex items-center gap-3 mt-8 mb-4">
+              <span
+                style={{
+                  background: `linear-gradient(#c4b5fd, #7c3aed)`,
+                }}
+                className="w-[5px] h-7 rounded-full shrink-0"
+              />
+              <h2 className="text-[19px] sm:text-[21px] font-black tracking-tight text-[#0f172a]">
+                <span className="bg-gradient-to-r from-violet-600 to-blue-600 bg-clip-text text-transparent">
+                  SPECIAL PRODUCT &amp; MORE GAMES
+                </span>
+              </h2>
+              <div className="flex-1 h-px bg-gradient-to-r from-[#e1e8f5] to-transparent" />
+            </div>
+
+            <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
+              {/* Guild Glory Bot Card */}
+              <button
+                type="button"
+                onClick={() => openProductPage('guild-glory-bot')}
+                className="group relative text-left rounded-[20px] overflow-hidden bg-white border-[1.8px] border-[#111827] shadow-[0_5px_0_#111827,0_10px_20px_-3px_rgba(17,24,39,0.22)] hover:-translate-y-1 hover:shadow-[0_8px_0_#111827] active:translate-y-[3px] transition-all cursor-pointer flex flex-col"
+              >
+                <div className="aspect-square w-full bg-violet-50 overflow-hidden relative">
+                  <img
+                    src={guildCard.imageUrl}
+                    alt={guildCard.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
+                  />
+                  <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-violet-600 text-white text-[9px] font-black uppercase">
+                    Special
+                  </span>
+                </div>
+                <div className="min-h-[46px] px-1.5 py-2 flex items-center justify-center gap-1 text-center">
+                  <span className="text-[11px] sm:text-[11.5px] font-extrabold text-[#111827] uppercase tracking-tight leading-tight">
+                    {guildCard.title}
+                  </span>
+                  <VerifiedBadgeSvg className="w-3.5 h-3.5" />
+                </div>
+              </button>
+
+              {/* Secondary Games (8 Ball Pool, PUBG, MLBB) */}
+              {secondaryGames.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => openProductPage(g.id)}
+                  className="group relative text-left rounded-[20px] overflow-hidden bg-white border-[1.8px] border-[#111827] shadow-[0_5px_0_#111827,0_10px_20px_-3px_rgba(17,24,39,0.22)] hover:-translate-y-1 hover:shadow-[0_8px_0_#111827] active:translate-y-[3px] transition-all cursor-pointer flex flex-col"
+                >
+                  <div className="aspect-square w-full bg-slate-900 overflow-hidden relative">
+                    <img
+                      src={resolveCardImageUrl(g.id)}
+                      alt={g.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="min-h-[46px] px-1.5 py-2 flex items-center justify-center gap-1 text-center">
+                    <span className="text-[11px] sm:text-[11.5px] font-extrabold text-[#111827] uppercase tracking-tight leading-tight">
+                      {g.name}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* 5. INTEGRATED SPIN & WIN REWARDS CLUB (Inside the Top-Up Storefront!) */}
+            <section className="mt-8 rounded-[24px] overflow-hidden bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#1d4ed8] text-white border border-blue-400/30 shadow-xl p-5 sm:p-6 relative">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-extrabold text-amber-300">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>SPIN &amp; WIN REWARDS CLUB</span>
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-black tracking-tight">
+                    স্পিন করে জিতুন ৯০% পর্যন্ত ডিসকাউন্ট ও বোনাস ডায়মন্ড!
+                  </h3>
+                  <p className="text-xs sm:text-sm text-blue-100/85 max-w-xl">
+                    প্রতিটি টপ-আপ অর্ডারে পাবেন +১ রেগুলার ও +১ গোল্ডেন স্পিন। জেতা অফার সরাসরি টপ-আপ চেকআউটে ব্যবহার করুন।
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => handleBannerCta(slide)}
-                    className={`px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer shadow-md transition-colors ${slideTheme.btn}`}
+                    onClick={() => {
+                      soundEngine.playClick();
+                      onOpenSpinModal('spin');
+                    }}
+                    className="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 text-sm font-black shadow-lg inline-flex items-center gap-2 cursor-pointer active:scale-95 transition-transform"
                   >
-                    {slide.ctaLabel}
+                    <Disc3 className="w-4 h-4" />
+                    <span>
+                      Spin Now {totalSpinsAvailable > 0 ? `(${totalSpinsAvailable})` : ''}
+                    </span>
                   </button>
-                  {activeBanners.length > 1 && (
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        aria-label="Previous banner"
-                        onClick={() =>
-                          setActiveBannerIdx(
-                            (prev) => (prev - 1 + activeBanners.length) % activeBanners.length
-                          )
-                        }
-                        className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer"
-                      >
-                        <ChevronLeft className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Next banner"
-                        onClick={() =>
-                          setActiveBannerIdx((prev) => (prev + 1) % activeBanners.length)
-                        }
-                        className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer"
-                      >
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  )}
                 </div>
               </div>
 
-              {activeBanners.length > 1 && (
-                <div className="mt-3 flex items-center gap-1.5">
-                  {activeBanners.map((b, idx) => (
-                    <button
-                      key={b.id}
-                      type="button"
-                      aria-label={`Slide ${idx + 1}`}
-                      onClick={() => setActiveBannerIdx(idx)}
-                      className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                        idx === activeBannerIdx % activeBanners.length
-                          ? 'w-6 bg-white'
-                          : 'w-2 bg-slate-600 hover:bg-slate-400'
-                      }`}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })()}
-
-        {/* Active Applied Offer Bar */}
-        {activeOffer && (
-          <div
-            key={`bar-${activeOffer.id}-${discountCelebrateKey}`}
-            className={`mb-6 rounded-xl border px-3.5 py-3 flex items-center justify-between gap-2.5 transition-all ${
-              isCelebratingDiscount
-                ? 'border-emerald-400 bg-gradient-to-r from-emerald-950/75 via-emerald-900/45 to-amber-950/40 animate-applied-celebrate win-shine-overlay'
-                : 'border-emerald-500/40 bg-emerald-950/30'
-            }`}
-          >
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <CheckCircle2
-                className={`w-5 h-5 text-emerald-400 shrink-0 ${
-                  isCelebratingDiscount ? 'animate-bounce' : ''
-                }`}
-              />
-              <div className="min-w-0">
-                <div className="text-xs sm:text-sm text-emerald-100 truncate">
-                  <span className="font-bold">
-                    {isCelebratingDiscount ? '🎉 Discount Applied:' : 'Offer Applied:'}
-                  </span>{' '}
-                  {activeOffer.title}{' '}
-                  <span className="font-mono-num text-amber-300 ml-1">({activeOffer.code})</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-emerald-200/80 mt-0.5">
-                  {activeOffer.expiresAt && (
-                    <span className="inline-flex items-center gap-1 font-mono-num text-sky-300">
-                      <Clock className="w-3 h-3" />
-                      Expires in: {formatOfferExpiry(activeOffer.expiresAt, nowTick)}
-                    </span>
-                  )}
-                  {(activeOffer.minOrderBdt ?? 0) > 0 && (
-                    <span>· Min order ৳{activeOffer.minOrderBdt}</span>
-                  )}
-                  {(activeOffer.maxDiscountBdt ?? 0) > 0 && (
-                    <span>· Max discount ৳{activeOffer.maxDiscountBdt}</span>
-                  )}
-                </div>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => onSelectActiveOffer(null)}
-              className="text-xs font-semibold text-slate-300 hover:text-white inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-              <span>Remove</span>
-            </button>
-          </div>
-        )}
-
-        {/* VIP TIER + STREAK + REFERRAL INVITE STRIP */}
-        {currentUser && (
-          <div className="mb-6 grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            {/* VIP Spend Rank Card */}
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                onOpenVipModal?.();
-              }}
-              className="rounded-xl border border-purple-500/35 hover:border-purple-400/70 bg-[#121923] px-4 py-3 flex flex-col justify-between text-left transition-colors cursor-pointer"
-            >
-              <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-purple-300 w-full">
-                <span className="inline-flex items-center gap-1.5">
-                  <Crown className="w-4 h-4 text-amber-300" />
-                  <span>{vipStatus.rank} VIP</span>
-                  <span className="px-1.5 py-0.5 rounded bg-amber-400/15 border border-amber-400/40 text-amber-300 font-mono-num text-[10px]">
-                    x{vipStatus.multiplier}
-                  </span>
-                </span>
-                <span className="font-mono-num text-emerald-300">
-                  {vipStatus.discountPercent > 0
-                    ? `${vipStatus.discountPercent}% Auto OFF`
-                    : '0% (৳1,000 → 2%)'}
-                </span>
-              </div>
-              <div className="mt-2 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-amber-400 to-purple-400"
-                  style={{ width: `${vipStatus.progressPercent}%` }}
-                />
-              </div>
-              <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 mt-1.5 w-full">
-                <span className="truncate">
-                  {vipStatus.nextRank
-                    ? `৳${vipStatus.lifetimeSpendBdt} / ৳${vipStatus.nextThresholdBdt} → ${vipStatus.nextRank}`
-                    : `Max Diamond VIP Active (৳${vipStatus.lifetimeSpendBdt})`}
-                </span>
-                <span className="text-[10px] font-bold text-purple-300 shrink-0">
-                  Details →
-                </span>
-              </div>
-            </button>
-
-            {streak && (
-              <div className="rounded-xl border border-amber-500/30 bg-[#121923] px-4 py-3 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-300">
-                    <Flame className="w-4 h-4 text-orange-400 shrink-0" />
-                    <span>7-Day Streak ({streak.streakCount}/7)</span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
-                    Day 7 unlocks <strong className="text-amber-300">Golden Spin + Legend Box</strong>!
-                  </p>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-                    <span
-                      key={d}
-                      className={`w-5 h-5 rounded text-[10px] font-extrabold flex items-center justify-center border ${
-                        streak.streakCount >= d
-                          ? 'bg-amber-400 text-slate-950 border-amber-200'
-                          : d === 7
-                          ? 'bg-purple-500/20 text-purple-300 border-purple-400/50'
-                          : 'bg-slate-800 text-slate-400 border-slate-700'
-                      }`}
-                    >
-                      {d === 7 ? '🎁' : d}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {referral && (
-              <div className="rounded-xl border border-sky-500/30 bg-[#121923] px-4 py-3 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-sky-300">
-                    <Share2 className="w-4 h-4 shrink-0" />
-                    <span className="truncate">
-                      Ref:{' '}
-                      <span className="font-mono-num text-amber-300">{referral.referralCode}</span>
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 mt-0.5 truncate">
-                    Friend&apos;s order = +1 Scratch &amp; Golden ({referral.referredCount} joined)
-                  </p>
-                </div>
+              {/* Compact Spin Feature Pills & Status Bar */}
+              <div className="mt-4 pt-4 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <button
                   type="button"
                   onClick={() => {
-                    const url = `${window.location.origin}/?ref=${encodeURIComponent(
-                      referral.referralCode
-                    )}`;
-                    if (navigator.clipboard?.writeText) {
-                      navigator.clipboard.writeText(url).catch(() => {});
-                    }
                     soundEngine.playClick();
-                    setCopiedRef(true);
-                    window.setTimeout(() => setCopiedRef(false), 2000);
+                    onOpenSpinModal('spin');
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer"
+                  className="rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 p-3 text-left transition-colors cursor-pointer"
                 >
-                  {copiedRef ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedRef ? 'Copied' : 'Copy'}</span>
+                  <div className="text-[11px] text-blue-200 font-semibold">Available Spins</div>
+                  <div className="text-base font-black text-amber-300 font-mono-num">
+                    {totalSpinsAvailable} Spins
+                  </div>
                 </button>
-              </div>
-            )}
-          </div>
-        )}
 
-        {/* SPECIAL PRODUCT SHOWCASE */}
-        {(() => {
-          const gbCard = siteSettings?.productCards?.find((c) => c.id === 'guild-glory-bot');
-          const gbGame = gamesList.find((g) => g.id === 'guild-glory-bot');
-          if (!gbGame) return null;
-          const gbImg = gbCard?.imageUrl
-            ? (gbCard.imageUrl.startsWith('/') || gbCard.imageUrl.startsWith('http')
-                ? gbCard.imageUrl
-                : `/${gbCard.imageUrl}`)
-            : '/guild-glory-bot.png';
-          const gbTitle = gbCard?.title || gbGame.name;
-          const isGbActive = selectedGameId === 'guild-glory-bot';
-          return (
-            <section className="mb-6">
-              <div className="flex items-center gap-2.5 mb-3">
-                <span
-                  className="w-1 h-5 rounded-full shrink-0"
-                  style={{ backgroundColor: useAdminTheme ? adminPalette.primary : '#8b5cf6' }}
-                />
-                <h2 className="text-sm sm:text-base font-extrabold tracking-wide text-white uppercase flex items-center gap-1.5 shrink-0">
-                  <span>SPECIAL</span>
-                  <span style={{ color: useAdminTheme ? adminPalette.light : '#a78bfa' }}>
-                    PRODUCT
-                  </span>
-                </h2>
-                <div className="h-px flex-1 bg-slate-800" />
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <button
                   type="button"
                   onClick={() => {
-                    handleGameSwitch('guild-glory-bot');
-                    const el = document.getElementById('storefront-account');
-                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    soundEngine.playClick();
+                    onOpenSpinModal('boxes');
                   }}
-                  style={
-                    useAdminTheme
-                      ? {
-                          borderColor: isGbActive
-                            ? adminPalette.primary
-                            : `rgba(${adminPalette.rgbStr}, 0.4)`,
-                          boxShadow: isGbActive
-                            ? `0 0 0 2px rgba(${adminPalette.rgbStr}, 0.28)`
-                            : undefined,
-                        }
-                      : undefined
-                  }
-                  className={`group text-left rounded-2xl overflow-hidden border transition-all cursor-pointer bg-[#121923] ${
-                    useAdminTheme
-                      ? ''
-                      : isGbActive
-                      ? 'border-violet-400 ring-2 ring-violet-500/35 shadow-lg shadow-violet-950/50'
-                      : 'border-violet-500/35 hover:border-violet-400/80'
-                  }`}
+                  className="rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 p-3 text-left transition-colors cursor-pointer"
                 >
-                  <div className="aspect-square w-full overflow-hidden bg-[#1a0b38]">
-                    <img
-                      src={gbImg}
-                      alt={gbTitle}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-                  <div className="px-3 py-2.5 bg-[#121923] text-center">
-                    <div className="text-xs sm:text-sm font-extrabold text-white truncate">
-                      {gbTitle}
-                    </div>
-                    <div
-                      className="text-[10px] font-semibold mt-0.5"
-                      style={{ color: useAdminTheme ? adminPalette.light : '#c4b5fd' }}
-                    >
-                      ⚡ ২ সেকেন্ডে টপআপ
-                    </div>
+                  <div className="text-[11px] text-blue-200 font-semibold">Mystery Boxes</div>
+                  <div className="text-base font-black text-white flex items-center gap-1.5">
+                    <Gift className="w-4 h-4 text-emerald-300" />
+                    <span>Open Vault</span>
                   </div>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onOpenSpinModal('scratch');
+                  }}
+                  className="rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 p-3 text-left transition-colors cursor-pointer"
+                >
+                  <div className="text-[11px] text-blue-200 font-semibold">Scratch Cards</div>
+                  <div className="text-base font-black text-white flex items-center gap-1.5">
+                    <Ticket className="w-4 h-4 text-sky-300" />
+                    <span>Scratch &amp; Win</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    if (onOpenVipModal) {
+                      onOpenVipModal();
+                    } else {
+                      onOpenSpinModal('spin');
+                    }
+                  }}
+                  className="rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 p-3 text-left transition-colors cursor-pointer"
+                >
+                  <div className="text-[11px] text-blue-200 font-semibold">
+                    VIP Rank · {streak?.streakCount || 0}d Streak
+                  </div>
+                  <div className="text-base font-black text-amber-200">
+                    {vipStatus.rank} ({vipStatus.discountPercent}% OFF)
+                  </div>
+                </button>
+              </div>
+
+              {/* Active Won Offer + Referral + Live Winner Ticker */}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                  {activeOffer ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold">
+                      <Tag className="w-3.5 h-3.5" />
+                      Active Offer: {activeOffer.code} ({activeOffer.title})
+                    </span>
+                  ) : unusedOffers.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setView('codes')}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-bold cursor-pointer"
+                    >
+                      <Tag className="w-3.5 h-3.5" />
+                      You have {unusedOffers.length} unused offer(s) — Tap to view
+                    </button>
+                  ) : (
+                    recentWinners.length > 0 && (
+                      <span className="text-blue-100/80">
+                        🔥 Latest Winner: <strong>{recentWinners[0].userName}</strong> won{' '}
+                        <strong className="text-amber-300">{recentWinners[0].rewardTitle}</strong>
+                      </span>
+                    )
+                  )}
+                </div>
+
+                {referral?.referralCode && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = `${window.location.origin}/?ref=${referral.referralCode}`;
+                      navigator.clipboard?.writeText(url);
+                      setCopiedRef(true);
+                      window.setTimeout(() => setCopiedRef(false), 1800);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>{copiedRef ? 'Copied Invite Link!' : `Invite Code: ${referral.referralCode}`}</span>
+                  </button>
+                )}
               </div>
             </section>
-          );
-        })()}
 
-        {/* Mobile Game Selector */}
-        <div className="flex lg:hidden items-center gap-2 overflow-x-auto pb-3 mb-5">
-          {gamesList.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              onClick={() => handleGameSwitch(g.id)}
-              style={
-                selectedGameId === g.id && useAdminTheme
-                  ? {
-                      backgroundColor: adminPalette.primary,
-                      color: adminPalette.onPrimary,
-                    }
-                  : undefined
-              }
-              className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                selectedGameId === g.id
-                  ? `${useAdminTheme ? '' : themeTokens.primaryBtn} border-transparent`
-                  : 'bg-slate-900 text-slate-300 border-slate-800'
-              }`}
-            >
-              <span>{g.name}</span>
-              {g.active === false && (
-                <span className="text-[9px] font-extrabold px-1 rounded bg-red-500/20 text-red-400">
-                  Off
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
+            {/* 6. TOP 100 SPEND LEADERBOARD */}
+            <SpendLeaderboard
+              leaderboard={leaderboard}
+              currentUserName={currentUser?.name || null}
+            />
 
-        {/* 2-COLUMN STOREFRONT GRID */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT COLUMN: UID + PACKAGES + LEADERBOARD */}
-          <div id="storefront-account" className="lg:col-span-7 flex flex-col gap-6 min-w-0">
-            {selectedGame.id === 'guild-glory-bot' && (
-              <div
-                style={
-                  useAdminTheme
-                    ? {
-                        borderColor: `rgba(${adminPalette.rgbStr}, 0.45)`,
-                        background: `linear-gradient(90deg, ${adminPalette.darkTint}, #121923)`,
-                      }
-                    : undefined
-                }
-                className={`rounded-2xl border ${
-                  useAdminTheme
-                    ? ''
-                    : 'border-violet-500/40 bg-gradient-to-r from-[#1a1033] via-[#171229] to-[#121923]'
-                } p-4 flex items-center gap-4 shadow-lg`}
+            {/* 7. LIVE RECENT ORDERS + DOWNLOAD APP STRIP */}
+            <RecentOrdersLiveCard
+              recentOrders={recentOrders}
+              supportConfig={supportConfig}
+              siteSettings={siteSettings}
+              onRefresh={() => onRefreshRecentOrders?.()}
+            />
+          </main>
+        )}
+
+        {/* ============================================================
+            VIEW 2: PRODUCT CHECKOUT VIEW (FFX 3-Step Light Card Flow)
+           ============================================================ */}
+        {view === 'product' && (
+          <main className="py-4 pb-16 space-y-4">
+            {/* Top Bar: Back + Category Quick Switcher */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setView('home');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#e1e8f5] text-xs font-bold text-[#666b85] hover:text-blue-600 hover:border-blue-300 shadow-xs cursor-pointer"
               >
-                <img
-                  src="/guild-glory-bot.png"
-                  alt={selectedGame.name}
-                  style={
-                    useAdminTheme
-                      ? { borderColor: `rgba(${adminPalette.rgbStr}, 0.55)` }
-                      : undefined
-                  }
-                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border border-violet-400/45 shrink-0"
-                />
-                <div className="min-w-0">
-                  <h2 className="text-lg sm:text-xl font-black text-white truncate">
-                    {selectedGame.name}
-                  </h2>
-                  <span
-                    style={
-                      useAdminTheme
-                        ? {
-                            backgroundColor: `rgba(${adminPalette.rgbStr}, 0.16)`,
-                            borderColor: `rgba(${adminPalette.rgbStr}, 0.45)`,
-                            color: adminPalette.light,
-                          }
-                        : undefined
-                    }
-                    className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/35 text-xs font-bold text-violet-200"
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to Store</span>
+              </button>
+
+              <div className="flex items-center gap-1.5 overflow-x-auto max-w-full py-1">
+                {primaryFfCards.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => openProductPage(c.id)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border transition-colors cursor-pointer ${
+                      selectedGame.id === c.id
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-white text-slate-600 border-[#e1e8f5] hover:border-blue-300'
+                    }`}
                   >
-                    <Zap className="w-3.5 h-3.5 text-amber-300" />
+                    {c.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Product Hero Card (pv-hero) */}
+            <section className="rounded-[24px] bg-gradient-to-br from-white to-[#e8f0ff] border border-[#e1e8f5] shadow-[0_10px_26px_-14px_rgba(37,99,235,0.45)] p-3.5 sm:p-4 flex items-center gap-4 relative overflow-hidden">
+              <div className="w-[86px] h-[86px] sm:w-[96px] sm:h-[96px] rounded-[20px] border border-[#e1e8f5] bg-white p-1.5 shrink-0">
+                <img
+                  src={activeCategoryImg}
+                  alt={selectedGame.name}
+                  className="w-full h-full object-cover rounded-[14px]"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#0f172a] uppercase truncate">
+                  {selectedGame.name}
+                </h1>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e8f0ff] border border-[#c9daff] text-blue-600 text-xs font-extrabold">
+                    <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                     <span>২ সেকেন্ডে টপআপ</span>
                   </span>
-                </div>
-              </div>
-            )}
-
-            {/* Step 1: Game & UID + Saved Player Profiles */}
-            <div className="rounded-2xl border border-slate-800 bg-[#121923] p-5">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <span>1. Enter {selectedGame.name} Account</span>
-                  {selectedGame.active === false && (
-                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40">
-                      Maintenance
+                  {autoOrderBot?.enabled && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-extrabold">
+                      🤖 Auto Bot Active
                     </span>
                   )}
-                </h2>
-                <span className="text-xs text-slate-400">
-                  {selectedGame.publisher} · Instant UID Top-Up
+                </div>
+              </div>
+            </section>
+
+            {/* Step 1: Select Recharge */}
+            <section
+              id="storefront-packages"
+              className="rounded-[22px] bg-white border border-[#e1e8f5] shadow-[0_6px_20px_-14px_rgba(20,40,90,0.35)] overflow-hidden"
+            >
+              <div className="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-[#e1e8f5]">
+                <div className="flex items-center gap-3">
+                  <span
+                    style={ctaGradientStyle}
+                    className="w-8 h-8 rounded-full text-white font-black text-sm flex items-center justify-center shadow-[0_6px_14px_-4px_rgba(37,99,235,0.6)]"
+                  >
+                    1
+                  </span>
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#0f172a]">
+                    Select Recharge
+                  </h2>
+                </div>
+                <span className="text-xs font-bold text-[#666b85]">
+                  {gamePackages.length} Packages
                 </span>
               </div>
 
-              {selectedGame.active === false && (
-                <div className="mb-3 rounded-xl border border-red-500/40 bg-red-950/35 px-3.5 py-2.5 text-xs font-semibold text-red-200 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
-                  <span>{selectedGame.name} top-up is temporarily paused. Please select another game.</span>
-                </div>
-              )}
+              <div className="p-3.5 sm:p-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {gamePackages.map((pkg) => {
+                    const isSelected = selectedPkg?.id === pkg.id;
+                    const outOfStock = pkg.inStock === false;
+                    const isWatched = stockWatchlist.includes(pkg.id);
+                    const isAutoBotPkg =
+                      Boolean(autoOrderBot?.enabled) &&
+                      Array.isArray(autoOrderBot?.autoPackageIds) &&
+                      autoOrderBot.autoPackageIds.includes(pkg.id);
+                    const pkgPricing = computeStackedPricing(pkg.priceBdt);
+                    const hasDisc = pkgPricing.discount > 0;
 
-              {/* Saved Profiles Chips */}
-              {currentUser && gameSavedProfiles.length > 0 && (
-                <div className="mb-3">
-                  <div className="text-[11px] font-bold text-sky-300 mb-1.5 flex items-center gap-1.5">
-                    <Bookmark className="w-3.5 h-3.5" />
-                    <span>Saved {selectedGame.name} UIDs (1-Click Select)</span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {gameSavedProfiles.map((prof) => {
-                      const isActive = playerUid.trim() === prof.playerUid;
-                      return (
-                        <div
-                          key={prof.id}
-                          className={`inline-flex items-center rounded-lg border text-xs transition-colors ${
-                            isActive
-                              ? 'border-sky-400 bg-sky-500/15 text-sky-200'
-                              : 'border-slate-700 bg-[#0b1017] text-slate-300 hover:border-slate-500'
+                    return (
+                      <div
+                        key={pkg.id}
+                        className={`relative rounded-[16px] border-[1.5px] transition-all flex flex-col justify-between ${
+                          outOfStock
+                            ? 'border-slate-200 bg-slate-50 opacity-75'
+                            : isSelected
+                            ? 'border-blue-600 bg-gradient-to-br from-[#eff5ff] to-white shadow-[0_0_0_3px_rgba(37,99,235,0.14)]'
+                            : 'border-[#e1e8f5] bg-white hover:border-blue-300'
+                        }`}
+                      >
+                        {isSelected && !outOfStock && (
+                          <span
+                            style={ctaGradientStyle}
+                            className="absolute -top-2 -right-2 w-5 h-5 rounded-full text-white text-[11px] font-black flex items-center justify-center border-2 border-white shadow"
+                          >
+                            ✓
+                          </span>
+                        )}
+                        {pkg.popular && !outOfStock && (
+                          <span className="absolute -top-2 left-2.5 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black uppercase shadow-xs">
+                            Best Value
+                          </span>
+                        )}
+                        {isAutoBotPkg && !pkg.popular && !outOfStock && (
+                          <span className="absolute -top-2 left-2.5 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-black uppercase shadow-xs">
+                            ⚡ Auto
+                          </span>
+                        )}
+
+                        <button
+                          type="button"
+                          disabled={outOfStock}
+                          onClick={() => {
+                            soundEngine.playClick();
+                            setSelectedPkgId(pkg.id);
+                            setCheckoutError('');
+                          }}
+                          className={`w-full p-3 text-center flex flex-col items-center justify-between gap-1.5 min-h-[104px] ${
+                            outOfStock ? 'cursor-not-allowed' : 'cursor-pointer'
                           }`}
                         >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              soundEngine.playClick();
-                              setPlayerUid(prof.playerUid);
-                              setUidError('');
-                            }}
-                            className="px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer"
-                          >
-                            <span className="font-bold text-amber-300">{prof.nickname}:</span>
-                            <span className="font-mono-num">{prof.playerUid}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onDeleteProfile(prof.id)}
-                            aria-label="Delete saved UID"
-                            className="pr-2 pl-1 py-1.5 text-slate-500 hover:text-red-400 cursor-pointer"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+                          <div className="pt-1">
+                            <div className="text-[13.5px] font-extrabold text-[#0f172a] leading-snug">
+                              {pkg.amountLabel}
+                            </div>
+                            {pkg.bonusLabel && (
+                              <div className="text-[11px] font-medium text-[#666b85] mt-0.5">
+                                {pkg.bonusLabel}
+                              </div>
+                            )}
+                          </div>
 
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <label
-                  htmlFor="player-uid-input"
-                  className="block text-xs font-semibold text-slate-400"
-                >
-                  {selectedGame.uidLabel}
-                </label>
+                          <div className="flex items-baseline justify-center gap-1.5">
+                            {hasDisc && (
+                              <span className="text-[11px] line-through text-slate-400 font-semibold">
+                                ৳{pkg.priceBdt}
+                              </span>
+                            )}
+                            <span className="text-[15px] font-black text-blue-600 font-mono-num">
+                              BDT {pkgPricing.final}
+                            </span>
+                          </div>
+                        </button>
+
+                        {outOfStock && (
+                          <button
+                            type="button"
+                            onClick={() => onToggleWatchlist(pkg.id)}
+                            className="mx-2 mb-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-[10px] font-bold text-slate-700 cursor-pointer"
+                          >
+                            {isWatched ? '🔔 Alert On' : 'Stock Out · Notify Me'}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+
+            {/* Step 2: Account Info */}
+            <section className="rounded-[22px] bg-white border border-[#e1e8f5] shadow-[0_6px_20px_-14px_rgba(20,40,90,0.35)] overflow-hidden">
+              <div className="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-[#e1e8f5]">
+                <div className="flex items-center gap-3">
+                  <span
+                    style={ctaGradientStyle}
+                    className="w-8 h-8 rounded-full text-white font-black text-sm flex items-center justify-center shadow-[0_6px_14px_-4px_rgba(37,99,235,0.6)]"
+                  >
+                    2
+                  </span>
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#0f172a]">
+                    Account Info
+                  </h2>
+                </div>
                 <button
                   type="button"
                   onClick={() => {
@@ -2123,1172 +2060,1214 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
                     setShowSaveNickInput((v) => !v);
                     setProfileMsg('');
                   }}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-400 hover:text-sky-300 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-extrabold text-blue-600 hover:text-blue-700 cursor-pointer"
                 >
-                  <Bookmark className="w-3 h-3" />
+                  <Bookmark className="w-3.5 h-3.5" />
                   <span>{showSaveNickInput ? 'Close' : '+ Save UID'}</span>
                 </button>
               </div>
 
-              <input
-                id="player-uid-input"
-                type="text"
-                value={playerUid}
-                onChange={(e) => {
-                  setPlayerUid(e.target.value);
-                  setUidError('');
-                  setUidPlayerInfo(null);
-                  if (uidCheckTimerRef.current) {
-                    window.clearTimeout(uidCheckTimerRef.current);
-                    uidCheckTimerRef.current = null;
-                  }
-                  setUidCheckState('idle');
-                }}
-                placeholder={selectedGame.uidPlaceholder}
-                className={`w-full rounded-xl bg-[#0b1017] border focus:outline-none px-4 py-3 text-sm font-mono-num text-white placeholder:text-slate-500 ${
-                  uidError
-                    ? 'border-red-500 focus:border-red-400'
-                    : 'border-slate-700 focus:border-sky-400'
-                }`}
-              />
-
-              {selectedGame.id !== 'guild-glory-bot' && (
-                <button
-                  type="button"
-                  disabled={uidCheckState === 'checking'}
-                  onClick={async () => {
-                    soundEngine.playClick();
-                    const check = validatePlayerUid(selectedGame, playerUid);
-                    if (!check.valid) {
-                      setUidError(check.error);
-                      setUidCheckState('idle');
-                      setUidPlayerInfo(null);
-                      return;
-                    }
-                    setUidError('');
-                    setUidPlayerInfo(null);
-                    setUidCheckState('checking');
-                    setUidCheckedValue(check.cleaned);
-                    if (uidCheckTimerRef.current) {
-                      window.clearTimeout(uidCheckTimerRef.current);
-                      uidCheckTimerRef.current = null;
-                    }
-                    const isFreeFire = ['uid-bd', 'wm', 'wl', 'lu', 'likes', 'indo'].includes(
-                      selectedGame.id
-                    );
-                    const startedAt = Date.now();
-                    let fetchedInfo: { name: string; level?: string; region?: string } | null = null;
-                    if (isFreeFire) {
-                      try {
-                        const resp = await fetch(
-                          `/api/ff-player?uid=${encodeURIComponent(check.cleaned)}`
-                        );
-                        if (resp.ok) {
-                          const data = await resp.json();
-                          const pName = data?.name || data?.nickname;
-                          if (pName) {
-                            fetchedInfo = {
-                              name: String(pName),
-                              level: data?.level != null ? String(data.level) : undefined,
-                              region: data?.region ? String(data.region) : undefined,
-                            };
-                          }
-                        }
-                      } catch {
-                        // Fall back to format verification badge
-                      }
-                    }
-                    const elapsed = Date.now() - startedAt;
-                    const waitMs = Math.max(0, 620 - elapsed);
-                    uidCheckTimerRef.current = window.setTimeout(() => {
-                      uidCheckTimerRef.current = null;
-                      setUidPlayerInfo(fetchedInfo);
-                      setUidCheckState('ok');
-                    }, waitMs);
-                  }}
-                  style={
-                    uidCheckState !== 'checking' && useAdminTheme
-                      ? {
-                          backgroundColor: adminPalette.primary,
-                          color: adminPalette.onPrimary,
-                        }
-                      : undefined
-                  }
-                  className={`mt-2.5 w-full rounded-xl py-2.5 px-4 text-xs font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                    uidCheckState === 'checking'
-                      ? 'bg-sky-500/90 text-slate-950 cursor-wait shadow-md shadow-sky-500/25'
-                      : `${useAdminTheme ? '' : themeTokens.primaryBtn} hover:brightness-110 active:scale-[0.98]`
-                  }`}
-                >
-                  {uidCheckState === 'checking' ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>প্লেয়ার আইডি যাচাই করা হচ্ছে...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Search className="w-4 h-4" />
-                      <span>প্লেয়ার আইডি যাচাই করুন</span>
-                    </>
-                  )}
-                </button>
-              )}
-
-              {uidCheckState === 'checking' && (
-                <div className="mt-2.5 rounded-xl border border-sky-500/40 bg-sky-500/12 px-3.5 py-2.5 flex items-center gap-2.5 text-xs font-semibold text-sky-200 animate-step-in">
-                  <Loader2 className="w-4 h-4 text-sky-400 animate-spin shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <div>সার্ভার থেকে প্লেয়ার আইডি যাচাই চলছে...</div>
-                    <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
-                      <div className="h-full w-full rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-400 animate-progress-fill-fast" />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {uidCheckState === 'ok' && (
-                <div className="mt-2.5 rounded-xl border border-emerald-500/45 bg-emerald-500/12 px-3.5 py-2.5 flex items-center gap-2 text-xs font-bold text-emerald-300 animate-step-in">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 animate-chk-pop" />
-                  <div className="min-w-0">
-                    <div>
-                      {uidPlayerInfo
-                        ? `${uidPlayerInfo.name} · UID: ${uidCheckedValue}`
-                        : `যাচাই সম্পন্ন! আইডি: ${uidCheckedValue}`}
-                    </div>
-                    {uidPlayerInfo && (uidPlayerInfo.level || uidPlayerInfo.region) && (
-                      <div className="text-[11px] font-medium text-emerald-200/80">
-                        {uidPlayerInfo.level ? `Lv.${uidPlayerInfo.level}` : ''}
-                        {uidPlayerInfo.level && uidPlayerInfo.region ? ' · ' : ''}
-                        {uidPlayerInfo.region ? `Region: ${uidPlayerInfo.region}` : ''}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {showSaveNickInput && (
-                <div className="mt-2.5 flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-xl border border-sky-500/30 bg-[#0b1017] p-2.5">
-                  <input
-                    type="text"
-                    value={profileNick}
-                    onChange={(e) => setProfileNick(e.target.value)}
-                    placeholder="Nickname (e.g. Main ID, Bro ID)"
-                    className="flex-1 min-w-[140px] rounded-lg bg-[#121923] border border-slate-700 focus:border-sky-400 focus:outline-none px-3 py-1.5 text-xs text-white"
-                  />
-                  <button
-                    type="button"
-                    disabled={savingProfile}
-                    onClick={handleSaveUidProfile}
-                    className="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold whitespace-nowrap cursor-pointer disabled:opacity-60"
-                  >
-                    {savingProfile ? 'Saving...' : 'Save Profile'}
-                  </button>
-                </div>
-              )}
-
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <label className="inline-flex items-center gap-1.5 text-slate-400 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={autoSaveOnOrder}
-                    onChange={(e) => setAutoSaveOnOrder(e.target.checked)}
-                    className="rounded border-slate-600 bg-slate-900 text-sky-500"
-                  />
-                  <span>Auto-save this UID when placing an order</span>
-                </label>
-                {selectedGame.requiresZone && (
-                  <span className="text-amber-300/90 font-semibold">Format: UserID (ZoneID)</span>
-                )}
-              </div>
-
-              {profileMsg && (
-                <p
-                  className={`text-xs font-semibold mt-1.5 ${
-                    profileMsg.startsWith('✅') ? 'text-emerald-400' : 'text-red-400'
-                  }`}
-                >
-                  {profileMsg}
-                </p>
-              )}
-              {uidError && (
-                <p className="text-xs font-semibold text-red-400 mt-1.5 flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                  <span>{uidError}</span>
-                </p>
-              )}
-            </div>
-
-            {/* Step 2: Select Package */}
-            <div id="storefront-packages" className="rounded-2xl border border-slate-800 bg-[#121923] p-5">
-              <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-base font-bold text-white">
-                    2. Select {selectedGame.currencyName} Package
-                  </h2>
-                  {autoOrderBot?.enabled && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-[10.5px] font-extrabold text-emerald-300">
-                      <span>🤖 FF Auto Order Bot Active</span>
-                    </span>
-                  )}
-                </div>
-                <span className="text-xs text-slate-400">{gamePackages.length} Packages</span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {gamePackages.map((pkg) => {
-                  const isSelected = selectedPkg?.id === pkg.id;
-                  const outOfStock = pkg.inStock === false;
-                  const isWatched = stockWatchlist.includes(pkg.id);
-                  const isAutoBotPkg =
-                    Boolean(autoOrderBot?.enabled) &&
-                    Array.isArray(autoOrderBot?.autoPackageIds) &&
-                    autoOrderBot.autoPackageIds.includes(pkg.id);
-                  const pkgPricing = computeStackedPricing(pkg.priceBdt);
-                  const hasDisc = pkgPricing.discount > 0;
-                  return (
-                    <div
-                      key={pkg.id}
-                      style={
-                        !outOfStock && isSelected && useAdminTheme
-                          ? {
-                              borderColor: adminPalette.primary,
-                              backgroundColor: `rgba(${adminPalette.rgbStr}, 0.14)`,
-                            }
-                          : undefined
-                      }
-                      className={`relative rounded-xl border p-4 transition-all ${
-                        outOfStock
-                          ? 'border-slate-800 bg-[#0b1017]/80'
-                          : isSelected
-                          ? useAdminTheme
-                            ? ''
-                            : themeTokens.selectedCard
-                          : 'border-slate-800 bg-[#0b1017] hover:border-slate-700'
-                      }`}
-                    >
-                      {pkg.popular && !outOfStock && (
-                        <span
-                          style={
-                            useAdminTheme
-                              ? {
-                                  backgroundColor: adminPalette.primary,
-                                  color: adminPalette.onPrimary,
-                                }
-                              : undefined
-                          }
-                          className={`absolute -top-2.5 right-3 px-2 py-0.5 rounded ${
-                            useAdminTheme ? '' : themeTokens.primaryBtn
-                          } text-[10px] font-black uppercase`}
-                        >
-                          Best Value
-                        </span>
-                      )}
-                      {isAutoBotPkg && !outOfStock && (
-                        <span className="absolute -top-2.5 left-3 px-2 py-0.5 rounded bg-emerald-500 text-slate-950 text-[10px] font-black uppercase tracking-wide shadow">
-                          ⚡ Auto
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        disabled={outOfStock}
-                        onClick={() => {
-                          soundEngine.playClick();
-                          setSelectedPkgId(pkg.id);
-                          setCheckoutError('');
-                        }}
-                        className={`w-full text-left flex items-start justify-between gap-3 ${
-                          outOfStock ? 'opacity-55 cursor-not-allowed' : 'cursor-pointer'
-                        }`}
-                      >
-                        <div>
-                          <div className="text-sm font-bold text-white">{pkg.amountLabel}</div>
-                          <div className="text-xs text-slate-400 mt-0.5">
-                            {outOfStock
-                              ? 'Out of Stock'
-                              : isAutoBotPkg
-                              ? '⚡ Instant Auto-Bot Delivery'
-                              : pkg.bonusLabel || 'Instant Delivery'}
-                          </div>
-                        </div>
-                        <div className="text-right shrink-0">
-                          {hasDisc && (
-                            <div className="font-mono-num text-[11px] text-slate-500 line-through">
-                              ৳{pkg.priceBdt}
-                            </div>
-                          )}
-                          <div
-                            style={useAdminTheme ? { color: adminPalette.light } : undefined}
-                            className={`font-mono-num text-base font-extrabold ${
-                              useAdminTheme ? '' : themeTokens.accentText
-                            }`}
-                          >
-                            ৳{pkgPricing.final}
-                          </div>
-                        </div>
-                      </button>
-
-                      {outOfStock && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            soundEngine.playClick();
-                            onToggleWatchlist(pkg.id);
-                          }}
-                          className={`mt-2.5 w-full py-1.5 px-2.5 rounded-lg border text-[11px] font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                            isWatched
-                              ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300'
-                              : 'border-amber-400/50 bg-amber-400/10 hover:bg-amber-400/20 text-amber-300'
-                          }`}
-                        >
-                          <Bell className="w-3.5 h-3.5" />
-                          <span>
-                            {isWatched ? '✓ Alert Active' : '🔔 Notify When Back'}
-                          </span>
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {selectedGame.id === 'guild-glory-bot' && (
-              <div
-                style={
-                  useAdminTheme
-                    ? { borderColor: `rgba(${adminPalette.rgbStr}, 0.4)` }
-                    : undefined
-                }
-                className="rounded-2xl border border-violet-500/35 bg-[#121923] overflow-hidden"
-              >
-                <div
-                  style={
-                    useAdminTheme
-                      ? { backgroundColor: `rgba(${adminPalette.rgbStr}, 0.14)` }
-                      : undefined
-                  }
-                  className="px-5 py-3.5 border-b border-slate-800 bg-violet-950/30 flex items-center gap-2"
-                >
-                  <ShieldCheck
-                    className="w-4 h-4 text-violet-300 shrink-0"
-                    style={useAdminTheme ? { color: adminPalette.light } : undefined}
-                  />
-                  <h2 className="text-sm sm:text-base font-extrabold text-white">
-                    Rules &amp; Conditions
-                  </h2>
-                </div>
-                <div className="p-5 space-y-3 text-xs sm:text-[13px] leading-relaxed text-slate-300">
-                  <p className="font-semibold text-slate-200">
-                    অবশ্যই আপনার গিল্ডের Approval Method হতে হবে নিম্নরূপ :
-                  </p>
-                  <div
-                    style={
-                      useAdminTheme
-                        ? {
-                            borderColor: `rgba(${adminPalette.rgbStr}, 0.35)`,
-                            color: adminPalette.light,
-                          }
-                        : undefined
-                    }
-                    className="rounded-xl border border-violet-500/30 bg-[#0b1017] p-3.5 space-y-1 font-mono-num text-xs font-bold text-violet-200"
-                  >
-                    <div>Auto Approval : OFF</div>
-                    <div>Lv.: Default</div>
-                    <div>BR-RANKED: Default</div>
-                    <div>CS-RANKED: Default</div>
-                    <div>Guild Invitation List: No Join Request</div>
-                  </div>
-                  <p>
-                    যদি আপনার গিল্ডে ইতিমধ্যেই কিছু সংখ্যক প্লেয়ার জয়েন রিকোয়েস্ট দিয়ে থাকে তাহলে সেগুলো বাতিল বা কেটে দিতে হবে অথবা চাইলে একসেপ্ট করতে পারেন কিন্তু গিল্ড এ্যাপ্লিকেশনে কোনো প্লেয়ারকে ঝুলিয়ে রাখা যাবে না!
-                  </p>
-                  <p>
-                    আমাদের গিল্ড বট আপনার গিল্ডে জয়েন হওয়ার ৩০ মিনিটের মধ্যে কাজ শুরু করে দেবে, ৩০ মিনিটের মধ্যে যদি কোন গ্লোরি না আসে তাহলে আমাদের টেলিগ্রাম (Telegram) বা WhatsApp সাপোর্টে এ যোগাযোগ করবেন।
-                  </p>
-                  <p>
-                    আমাদের Squad 1 এর চারটি বট দিয়ে ১ গ্লোরি থেকে ২ লক্ষ + গ্লোরি এড হতে পারে, এটা আপনার ভাগ্যের উপর নির্ভর করবে। (নতুন আপডেটের পর গ্লোরি অনেক কম দিচ্ছে আগের তুলনায়)
-                  </p>
-                  <p>
-                    Guild Glory Bot যদি শূন্য গ্লোরি (Glory) দেয় সেই ক্ষেত্রে আপনাকে পুনরায় আরেকটি স্কোয়াড (1 Squad Bot) প্রদান করা হবে কিন্তু যদি ১ গ্লোরিও প্রদান করে সেই ক্ষেত্রে পুনরায় কোন স্কোয়াড (1 Squad Bot) দেওয়া হবে না বা কোন ধরনের রিফান্ড পাওয়া যাবে না।
-                  </p>
-                  <p>
-                    যদি কখনো গিল্ড গ্লোরি বট, গ্লোরি দিতে ব্যর্থ হয় অথবা শূন্য গ্লোরি দেয়, সেই ক্ষেত্রে অবশ্যই ২ ঘন্টার মধ্যে যোগাযোগ করতে হবে অন্যথায় এর দায়ভার{' '}
-                    <strong className="text-white">{brandName}</strong> কর্তৃপক্ষের নয়। যদি কেউ যোগাযোগ না করে সেই ক্ষেত্রে কোন ধরনের রিফান্ড বা টাকা ফিরিয়ে দেওয়ার রাস্তা থাকবে না।
-                  </p>
-                  <p>
-                    আমাদের গ্লোরি বট চার ঘন্টা থেকে ৬ ঘন্টা এরমধ্যে সব গ্লোরি দেওয়া সম্পূর্ণ করে দেবে। আপনি চাইলে সোমবারে গিল্ড গ্লোরি কাউন্ট (যোগ) হওয়ার পর, বট আইডি গুলোকে কিক বা গিল্ড থেকে বের করে দিতে পারেন!
-                  </p>
-                  <p>
-                    যদি ভুলক্রমে গিল্ড গ্লোরি যুক্ত হওয়ার আগেই গিল্ড বট গুলোকে কিক বা গিল্ড থেকে বের করে দেন তাহলে কর্তৃপক্ষ দায়ী থাকবে না।
-                  </p>
-                  <p className="pt-1 font-semibold text-amber-200">
-                    Order cancel হলে কারণ Order History-তে দেখুন এবং সঠিক তথ্য দিয়ে আবার অর্ডার করুন।
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* RIGHT COLUMN: CHECKOUT & ORDER SUMMARY */}
-          <div className="lg:col-span-5 flex flex-col gap-6 min-w-0">
-            <form
-              onSubmit={handleCheckout}
-              className="rounded-2xl border border-slate-800 bg-[#121923] p-5 space-y-5"
-            >
-              <div>
-                <h2 className="text-base font-bold text-white">3. Promo, Payment &amp; Checkout</h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Spin Offer + VIP Rank + Flash Sale + Promo Code stack automatically
-                </p>
-              </div>
-
-              {/* Quick Apply Won Spin Offer */}
-              <div className="rounded-xl border border-slate-800 bg-[#0b1017] p-3.5 space-y-2">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-slate-300 flex items-center gap-1.5">
-                    <span>🎟️</span>
-                    <span>Apply Won Spin Offer ({unusedOffers.length} available)</span>
-                  </span>
-                  {activeOffer && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playClick();
-                        onSelectActiveOffer(null);
-                      }}
-                      className="text-[11px] font-bold text-red-400 hover:text-red-300 cursor-pointer"
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
-
-                {unusedOffers.length > 0 ? (
-                  <div className="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">
-                    {unusedOffers.map((offer) => {
-                      const isApplied = activeOffer?.id === offer.id;
-                      const expText = offer.expiresAt
-                        ? (() => {
-                            const rem = Math.max(0, offer.expiresAt - nowTick);
-                            const hrs = Math.floor(rem / 3600000);
-                            const mins = Math.floor((rem % 3600000) / 60000);
-                            return rem === 0 ? 'Expired' : hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
-                          })()
-                        : null;
+              <div className="p-4 space-y-3">
+                {/* Saved UIDs Chips */}
+                {currentUser && gameSavedProfiles.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {gameSavedProfiles.map((prof) => {
+                      const active = playerUid.trim() === prof.playerUid;
                       return (
                         <div
-                          key={offer.id}
-                          className={`rounded-lg border px-2.5 py-2 flex items-center justify-between gap-2 transition-colors ${
-                            isApplied
-                              ? 'border-emerald-500/60 bg-emerald-950/35'
-                              : 'border-slate-800 bg-[#121923] hover:border-slate-700'
+                          key={prof.id}
+                          className={`inline-flex items-center rounded-xl border text-xs ${
+                            active
+                              ? 'border-blue-500 bg-blue-50 text-blue-700'
+                              : 'border-[#e1e8f5] bg-slate-50 text-slate-700'
                           }`}
                         >
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-white truncate">{offer.title}</div>
-                            <div className="text-[10.5px] text-slate-400 flex items-center gap-1.5 mt-0.5 flex-wrap">
-                              <span className="font-mono-num text-amber-300 font-semibold">
-                                {offer.code}
-                              </span>
-                              {offer.minOrderBdt ? (
-                                <span>· Min ৳{offer.minOrderBdt}</span>
-                              ) : null}
-                              {expText && <span className="text-sky-300">· ⏳ {expText}</span>}
-                            </div>
-                          </div>
                           <button
                             type="button"
                             onClick={() => {
                               soundEngine.playClick();
-                              onSelectActiveOffer(isApplied ? null : offer.id);
+                              setPlayerUid(prof.playerUid);
+                              setUidError('');
                             }}
-                            className={`px-2.5 py-1 rounded-md text-[11px] font-bold shrink-0 cursor-pointer transition-colors ${
-                              isApplied
-                                ? 'bg-emerald-500 text-slate-950'
-                                : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-                            }`}
+                            className="px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer font-bold"
                           >
-                            {isApplied ? 'Applied ✓' : 'Apply'}
+                            <span>{prof.nickname}:</span>
+                            <span className="font-mono-num">{prof.playerUid}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteProfile(prof.id)}
+                            aria-label="Delete saved UID"
+                            className="pr-2 pl-1 py-1.5 text-slate-400 hover:text-red-500 cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
                           </button>
                         </div>
                       );
                     })}
                   </div>
-                ) : (
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-0.5">
-                    <span>No Spin Offers available yet</span>
+                )}
+
+                <div>
+                  <label
+                    htmlFor="player-uid-input"
+                    className="block text-sm font-bold text-[#0f172a] mb-2"
+                  >
+                    {selectedGame.uidLabel}
+                  </label>
+                  <input
+                    id="player-uid-input"
+                    type="text"
+                    inputMode={FREE_FIRE_GAME_IDS.has(selectedGame.id) ? 'numeric' : 'text'}
+                    value={playerUid}
+                    onChange={(e) => {
+                      setPlayerUid(e.target.value);
+                      setUidError('');
+                      setUidCheckState('idle');
+                      setUidCheckMsg('');
+                      setUidPlayerInfo(null);
+                    }}
+                    placeholder={selectedGame.uidPlaceholder}
+                    className={`w-full h-[52px] px-4 rounded-[14px] border-[1.5px] bg-white text-base font-mono-num text-[#0f172a] placeholder:text-slate-400 outline-none transition-all ${
+                      uidError
+                        ? 'border-red-500 focus:ring-4 focus:ring-red-500/15'
+                        : 'border-[#bcd0fb] focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15'
+                    }`}
+                  />
+                </div>
+
+                {selectedGame.id !== 'guild-glory-bot' && (
+                  <button
+                    type="button"
+                    disabled={uidCheckState === 'checking'}
+                    onClick={handleVerifyProductUid}
+                    style={ctaGradientStyle}
+                    className="w-full h-[48px] rounded-[14px] text-white text-sm font-bold shadow-[0_10px_22px_-10px_rgba(37,99,235,0.85)] hover:brightness-105 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-65"
+                  >
+                    {uidCheckState === 'checking' ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>আইডি চেক করা হচ্ছে...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Search className="w-4 h-4" />
+                        <span>আপনার গেম আইডির নাম চেক করুন</span>
+                      </>
+                    )}
+                  </button>
+                )}
+
+                {uidCheckState === 'ok' && uidCheckMsg && (
+                  <div className="rounded-xl border border-[#abefc6] bg-[#ecfdf3] text-[#067647] px-3.5 py-2.5 text-xs font-bold flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <div>
+                      <div>{uidCheckMsg}</div>
+                      {uidPlayerInfo && (uidPlayerInfo.level || uidPlayerInfo.region) && (
+                        <div className="text-[11px] font-semibold opacity-85 mt-0.5">
+                          {uidPlayerInfo.level ? `Lv.${uidPlayerInfo.level}` : ''}
+                          {uidPlayerInfo.level && uidPlayerInfo.region ? ' · ' : ''}
+                          {uidPlayerInfo.region ? `Region: ${uidPlayerInfo.region}` : ''}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {showSaveNickInput && (
+                  <div className="flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50/70 p-2.5">
+                    <input
+                      type="text"
+                      value={profileNick}
+                      onChange={(e) => setProfileNick(e.target.value)}
+                      placeholder="Nickname (e.g. Main ID)"
+                      className="flex-1 rounded-lg bg-white border border-blue-200 px-3 py-2 text-xs text-slate-900 outline-none"
+                    />
                     <button
                       type="button"
-                      onClick={() => onOpenSpinModal('spin')}
-                      className="text-amber-300 hover:text-amber-200 font-bold cursor-pointer shrink-0"
+                      disabled={savingProfile}
+                      onClick={handleSaveUidProfile}
+                      className="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-extrabold cursor-pointer disabled:opacity-60"
                     >
-                      Open Spin Wheel →
+                      {savingProfile ? 'Saving...' : 'Save'}
                     </button>
                   </div>
                 )}
-              </div>
 
-              {/* Promo Code Input */}
-              <div className="rounded-xl border border-slate-800 bg-[#0b1017] p-3.5">
-                <label className="block text-xs font-semibold text-slate-300 mb-2 flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-amber-300" />
-                  <span>Promo Code (Try: CRAZY10 or VIP50)</span>
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    id="checkout-promo-input"
-                    type="text"
-                    value={promoInput}
-                    onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-                    placeholder="CRAZY10"
-                    className="flex-1 rounded-lg bg-[#121923] border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2 text-xs font-mono-num text-white uppercase"
-                  />
-                  <button
-                    type="button"
-                    disabled={promoChecking}
-                    onClick={handleApplyPromoCode}
-                    className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white cursor-pointer disabled:opacity-60"
-                  >
-                    {promoChecking ? 'Checking...' : 'Apply'}
-                  </button>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <label className="inline-flex items-center gap-2 text-[#666b85] cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={autoSaveOnOrder}
+                      onChange={(e) => setAutoSaveOnOrder(e.target.checked)}
+                      className="rounded border-slate-300 text-blue-600"
+                    />
+                    <span>অর্ডার করলে এই UID অটো সেভ রাখুন</span>
+                  </label>
                 </div>
-                {promoMsg && (
+
+                {profileMsg && (
                   <p
-                    className={`text-[11px] font-semibold mt-1.5 ${
-                      promoMsg.startsWith('✅') ? 'text-emerald-400' : 'text-red-400'
+                    className={`text-xs font-bold ${
+                      profileMsg.startsWith('✅') ? 'text-emerald-600' : 'text-red-600'
                     }`}
                   >
-                    {promoMsg}
+                    {profileMsg}
                   </p>
                 )}
-                {appliedPromo && !selectedPricing.promoEligible && (
-                  <p className="text-[11px] font-semibold text-amber-300 mt-1">
-                    {selectedPricing.promoError}
+                {uidError && (
+                  <p className="rounded-xl border border-[#fecdca] bg-[#fef3f2] text-[#b42318] px-3.5 py-2.5 text-xs font-bold flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    <span>{uidError}</span>
                   </p>
                 )}
               </div>
+            </section>
 
-              {/* Payment Methods */}
-              <div>
-                <div className="text-xs font-semibold text-slate-300 mb-2">Select Payment Method</div>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {PAYMENT_METHODS.filter(
-                    (pm) => pm.id !== 'uddoktapay' || uddoktapayEnabled
-                  ).map((pm) => {
-                    const active = paymentMethod === pm.name;
-                    const isWalletMethod = pm.id === 'wallet';
-                    const isInstantMethod = pm.id === 'instant';
-                    const isUddoktaMethod = pm.id === 'uddoktapay';
-                    const subtitle = isWalletMethod
-                      ? `Instant + ${walletCashbackPercent}% Cashback`
-                      : pm.detail;
+            {/* Step 3: Payment & Checkout */}
+            <form
+              onSubmit={handleCheckout}
+              className="rounded-[22px] bg-white border border-[#e1e8f5] shadow-[0_6px_20px_-14px_rgba(20,40,90,0.35)] overflow-hidden"
+            >
+              <div className="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-[#e1e8f5]">
+                <div className="flex items-center gap-3">
+                  <span
+                    style={ctaGradientStyle}
+                    className="w-8 h-8 rounded-full text-white font-black text-sm flex items-center justify-center shadow-[0_6px_14px_-4px_rgba(37,99,235,0.6)]"
+                  >
+                    3
+                  </span>
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#0f172a]">
+                    Select one option
+                  </h2>
+                </div>
+                {isCelebratingDiscount && (
+                  <span className="text-xs font-extrabold text-emerald-600">
+                    🎉 Offer Applied!
+                  </span>
+                )}
+              </div>
+
+              <div className="p-4 space-y-4">
+                {/* Payment Method Grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {paymentOptions.map((pm) => {
+                    const active = paymentMethod === pm.id;
                     return (
                       <button
                         key={pm.id}
                         type="button"
                         onClick={() => {
                           soundEngine.playClick();
-                          setPaymentMethod(pm.name);
+                          setPaymentMethod(pm.id);
                           setCheckoutError('');
                         }}
-                        className={`rounded-xl border p-3 text-left transition-colors cursor-pointer ${
-                          isInstantMethod || isUddoktaMethod ? 'col-span-2' : ''
-                        } ${
+                        className={`relative rounded-[16px] border-[1.5px] p-3 text-left transition-all cursor-pointer ${
                           active
-                            ? isUddoktaMethod
-                              ? 'border-emerald-400 bg-emerald-500/15'
-                              : 'border-sky-400 bg-sky-500/10'
-                            : isUddoktaMethod
-                            ? 'border-emerald-500/40 bg-[#0b1017] hover:border-emerald-400'
-                            : 'border-slate-800 bg-[#0b1017] hover:border-slate-700'
+                            ? 'border-blue-600 bg-gradient-to-br from-[#eff5ff] to-white shadow-[0_0_0_3px_rgba(37,99,235,0.14)]'
+                            : 'border-[#e1e8f5] bg-white hover:border-blue-300'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                            {isUddoktaMethod && <Zap className="w-3.5 h-3.5 text-emerald-400 fill-emerald-400" />}
-                            {pm.name}
+                        {active && (
+                          <span
+                            style={ctaGradientStyle}
+                            className="absolute -top-2 -right-2 w-5 h-5 rounded-full text-white text-[11px] font-black flex items-center justify-center border-2 border-white"
+                          >
+                            ✓
                           </span>
-                          {isWalletMethod && (
-                            <span className="font-mono-num text-xs font-bold text-emerald-400">
-                              ৳{walletBalanceBdt}
-                            </span>
-                          )}
-                          {isInstantMethod && (
-                            <span className="font-mono-num text-[10.5px] font-bold text-sky-300">
-                              Direct Gateway
-                            </span>
-                          )}
-                          {isUddoktaMethod && (
-                            <span className="font-mono-num text-[10.5px] font-bold text-emerald-300">
-                              1-Sec Auto Verify
-                            </span>
-                          )}
+                        )}
+                        <div className="text-sm font-extrabold text-[#0f172a]">{pm.label}</div>
+                        <div className="text-[11px] font-semibold text-[#666b85] mt-0.5">
+                          {pm.sub}
                         </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5">{subtitle}</div>
                       </button>
                     );
                   })}
                 </div>
-              </div>
 
-              {/* Payment Number or Wallet / Instant Pay / UddoktaPay Info */}
-              {paymentMethod === 'UddoktaPay' ? (
-                <div className="rounded-xl border border-emerald-500/45 bg-[#0b1017] p-4 flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
-                      <Zap className="w-3.5 h-3.5 fill-emerald-400 text-emerald-400" />
-                      UddoktaPay Auto Gateway · ১ সেকেন্ডে অটো ভেরিফাই
-                    </div>
-                    <div className="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                      Complete Purchase চাপলে UddoktaPay নিরাপদ পেমেন্ট পেজে নিয়ে যাবে (bKash, নগদ, রকেট, উপায় ও কার্ড)। পেমেন্ট সম্পন্ন হলেই TrxID ছাড়াই ১ সেকেন্ডে অর্ডার অটো ভেরিফাই হবে।
-                    </div>
-                  </div>
-                  <span className="font-mono-num text-lg font-black text-amber-300 shrink-0">
-                    ৳{selectedPricing.final}
-                  </span>
-                </div>
-              ) : paymentMethod === 'Instant Pay' ? (
-                <div className="rounded-xl border border-sky-500/40 bg-[#0b1017] p-4 flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-xs font-bold text-sky-300">
-                      Instant Pay Gateway · Crazy_Top_Up (24)
-                    </div>
-                    <div className="text-[11px] text-slate-400 mt-1">
-                      Complete Purchase চাপলে সরাসরি Payment Method পেজে নিয়ে যাবে (নগদ, রকেট, উপায়, EPS, bKash)।
-                    </div>
-                  </div>
-                  <span className="font-mono-num text-lg font-black text-amber-300 shrink-0">
-                    ৳{selectedPricing.final}
-                  </span>
-                </div>
-              ) : paymentMethod !== 'Wallet Pay' ? (
-                <div className="rounded-xl border border-slate-800 bg-[#0b1017] p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-2 text-xs">
-                    <div>
-                      <div className="text-slate-300 leading-relaxed">
-                        নিচের <span className="font-bold text-white">{paymentMethod} (Personal)</span> নম্বরে{' '}
-                        <span className="font-mono-num font-bold text-amber-300">
-                          ৳{selectedPricing.final}
-                        </span>{' '}
-                        Send Money করুন:
-                      </div>
-                      <div className="font-mono-num text-base font-extrabold text-amber-300 mt-1">
-                        {activePayNumber}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard?.writeText(activePayNumber).catch(() => {});
-                        soundEngine.playClick();
-                        setCopiedPayNum(true);
-                        window.setTimeout(() => setCopiedPayNum(false), 1800);
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer shrink-0"
-                    >
-                      {copiedPayNum ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedPayNum ? 'Copied' : 'Copy'}</span>
-                    </button>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div>
-                      <label className="block text-xs font-medium text-slate-400 mb-1.5">
-                        Sender Number
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="017XXXXXXXX"
-                        value={senderNumber}
-                        onChange={(e) => setSenderNumber(e.target.value)}
-                        className="w-full rounded-xl bg-[#121923] border border-slate-700 focus:border-sky-400 focus:outline-none px-3.5 py-2.5 text-sm font-mono-num text-white placeholder:text-slate-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-400 mb-1.5">
-                        Transaction ID (TrxID)
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="E.G. BL78K291M"
-                        value={trxId}
-                        onChange={(e) => setTrxId(e.target.value.toUpperCase())}
-                        className="w-full rounded-xl bg-[#121923] border border-slate-700 focus:border-sky-400 focus:outline-none px-3.5 py-2.5 text-sm font-mono-num text-white uppercase placeholder:text-slate-500"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Payment Screenshot Proof Upload */}
-                  <div className="rounded-xl border border-slate-800 bg-[#121923] p-3 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      {orderScreenshotUrl ? (
-                        <button
-                          type="button"
-                          onClick={() => setPreviewProofUrl(orderScreenshotUrl)}
-                          className="shrink-0 cursor-pointer"
-                          title="Click to enlarge screenshot"
-                        >
-                          <img
-                            src={orderScreenshotUrl}
-                            alt="Payment screenshot preview"
-                            className="w-10 h-10 rounded-lg object-cover border border-emerald-400/50"
-                          />
-                        </button>
-                      ) : (
-                        <div className="w-9 h-9 rounded-lg bg-slate-800/80 flex items-center justify-center text-sky-400 shrink-0">
-                          <Camera className="w-4 h-4" />
+                {/* Manual Send Money Fields when bKash/Nagad/Rocket chosen */}
+                {['bKash', 'Nagad', 'Rocket'].includes(paymentMethod) && (
+                  <div className="rounded-2xl border border-blue-200 bg-[#f8fbff] p-3.5 space-y-3">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div>
+                        <div className="text-[11px] font-bold text-[#666b85]">
+                          {paymentMethod} Send Money Number:
                         </div>
-                      )}
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-200 truncate">
-                          {orderScreenshotUrl
-                            ? '✓ Payment Screenshot Attached'
-                            : 'Payment Screenshot (Optional)'}
+                        <div className="text-base font-black text-blue-700 font-mono-num">
+                          {activePayNumber}
                         </div>
-                        <div className="text-[11px] text-slate-400 truncate">
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(activePayNumber);
+                          setCopiedPayNum(true);
+                          window.setTimeout(() => setCopiedPayNum(false), 1800);
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        {copiedPayNum ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{copiedPayNum ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#0f172a] mb-1">
+                          Sender Number
+                        </label>
+                        <input
+                          type="text"
+                          value={senderNumber}
+                          onChange={(e) => setSenderNumber(e.target.value)}
+                          placeholder="017XXXXXXXX"
+                          className="w-full h-10 px-3 rounded-xl border border-[#bcd0fb] bg-white text-sm font-mono-num text-[#0f172a] outline-none focus:border-blue-600"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#0f172a] mb-1">
+                          Transaction ID (TrxID)
+                        </label>
+                        <input
+                          type="text"
+                          value={trxId}
+                          onChange={(e) => setTrxId(e.target.value)}
+                          placeholder="e.g. BL93K281X"
+                          className="w-full h-10 px-3 rounded-xl border border-[#bcd0fb] bg-white text-sm font-mono-num uppercase text-[#0f172a] outline-none focus:border-blue-600"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#e1e8f5] text-xs font-bold text-[#0f172a] cursor-pointer hover:border-blue-300">
+                        <Camera className="w-4 h-4 text-blue-600" />
+                        <span>
                           {uploadingProof
-                            ? 'Processing image...'
+                            ? 'Uploading...'
                             : orderScreenshotUrl
-                            ? 'Tap thumbnail to preview proof'
-                            : 'Upload bKash/Nagad/Rocket payment screenshot'}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {orderScreenshotUrl && (
-                        <button
-                          type="button"
-                          onClick={() => setOrderScreenshotUrl('')}
-                          aria-label="Remove screenshot"
-                          title="Remove Screenshot"
-                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-300 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                      <label className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-sky-300 cursor-pointer whitespace-nowrap">
-                        {uploadingProof ? '...' : orderScreenshotUrl ? 'Change' : 'Upload'}
+                            ? 'Screenshot Attached ✓'
+                            : 'Payment Screenshot (Optional)'}
+                        </span>
                         <input
                           type="file"
                           accept="image/*"
                           className="hidden"
-                          onChange={async (e) => {
-                            const f = e.target.files?.[0];
-                            if (!f) return;
-                            setUploadingProof(true);
-                            setCheckoutError('');
-                            try {
-                              const compressed = await compressScreenshotFile(f);
-                              setOrderScreenshotUrl(compressed);
-                            } catch {
-                              setCheckoutError('Could not read screenshot. Please choose another image.');
-                            } finally {
-                              setUploadingProof(false);
-                              e.target.value = '';
-                            }
-                          }}
+                          onChange={handleScreenshotUpload}
                         />
                       </label>
+                      {orderScreenshotUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setPreviewProofUrl(orderScreenshotUrl)}
+                          className="text-xs font-bold text-blue-600 underline cursor-pointer"
+                        >
+                          Preview Screenshot
+                        </button>
+                      )}
                     </div>
                   </div>
-                </div>
-              ) : (
-                <div className="rounded-xl border border-emerald-500/35 bg-[#0b1017] p-4 flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-xs text-slate-400">Your Wallet Balance</div>
-                    <div className="font-mono-num text-xl font-extrabold text-emerald-400">
-                      ৳{walletBalanceBdt}
+                )}
+
+                {/* Spin & Win Offer + Promo Code Box */}
+                <div className="rounded-2xl border border-[#e1e8f5] bg-[#f8faff] p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-xs font-extrabold text-[#0f172a] flex items-center gap-1.5">
+                      <Tag className="w-3.5 h-3.5 text-blue-600" />
+                      <span>Spin Offer &amp; Promo Code</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onOpenSpinModal('spin')}
+                      className="text-[11px] font-extrabold text-amber-700 hover:underline cursor-pointer"
+                    >
+                      🎡 Spin for more discounts →
+                    </button>
+                  </div>
+
+                  {unusedOffers.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {unusedOffers.map((off) => {
+                        const isChosen = activeOffer?.id === off.id;
+                        return (
+                          <button
+                            key={off.id}
+                            type="button"
+                            onClick={() =>
+                              onSelectActiveOffer(isChosen ? null : off.id)
+                            }
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition-colors cursor-pointer ${
+                              isChosen
+                                ? 'bg-emerald-600 text-white border-emerald-600'
+                                : 'bg-white text-emerald-700 border-emerald-200 hover:border-emerald-400'
+                            }`}
+                          >
+                            {isChosen ? '✓ ' : ''}
+                            {off.code} · {off.title}
+                          </button>
+                        );
+                      })}
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
-                      Instant Pay · {walletCashbackPercent}% Cashback
+                  )}
+
+                  <div className="flex gap-2">
+                    <input
+                      id="checkout-promo-input"
+                      type="text"
+                      value={promoInput}
+                      onChange={(e) => setPromoInput(e.target.value)}
+                      placeholder="Promo code (e.g. CRAZY10)"
+                      className="flex-1 h-10 px-3 rounded-xl border border-[#bcd0fb] bg-white text-xs font-bold uppercase text-[#0f172a] outline-none focus:border-blue-600"
+                    />
+                    <button
+                      type="button"
+                      disabled={promoChecking}
+                      onClick={handleApplyPromoCode}
+                      className="px-4 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer disabled:opacity-60"
+                    >
+                      {promoChecking ? '...' : 'Apply'}
+                    </button>
+                  </div>
+
+                  {promoMsg && <p className="text-[11px] font-bold text-blue-700">{promoMsg}</p>}
+                  {!selectedPricing.eligible && selectedPricing.reason && (
+                    <p className="text-[11px] font-bold text-amber-700">
+                      ⚠️ {selectedPricing.reason}
+                    </p>
+                  )}
+                  {appliedPromo && !selectedPricing.promoEligible && selectedPricing.promoError && (
+                    <p className="text-[11px] font-bold text-amber-700">
+                      ⚠️ {selectedPricing.promoError}
+                    </p>
+                  )}
+                </div>
+
+                {/* Hint & Price Summary */}
+                <div className="rounded-2xl border border-[#e1e8f5] bg-slate-50/80 p-3.5 space-y-1.5 text-xs">
+                  <div className="flex items-center gap-2 text-[#0f172a] font-bold">
+                    <Info className="w-4 h-4 text-blue-600 shrink-0" />
+                    <span>
+                      প্রোডাক্ট কিনতে আপনার প্রয়োজন{' '}
+                      <b className="text-blue-600 font-mono-num text-sm">
+                        ৳{selectedPricing.final}
+                      </b>{' '}
+                      টাকা।
+                    </span>
+                  </div>
+
+                  {selectedPricing.discount > 0 && (
+                    <div className="pt-1 border-t border-slate-200 flex items-center justify-between text-emerald-700 font-bold">
+                      <span>Total Discount Saved</span>
+                      <span className="font-mono-num">-৳{selectedPricing.discount}</span>
                     </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!currentUser) {
-                        onOpenSignIn();
-                        return;
-                      }
-                      setWalletInitialStep(1);
-                      setWalletInitialAmountBdt(null);
-                      setPendingWalletCheckout(null);
-                      setIsWalletModalOpen(true);
-                    }}
-                    className="px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-bold cursor-pointer whitespace-nowrap"
-                  >
-                    + Add Money
-                  </button>
-                </div>
-              )}
-
-              {/* Stacked Price Breakdown */}
-              <div className="rounded-xl border border-slate-800 bg-[#0b1017] p-4 space-y-2.5 text-xs sm:text-sm">
-                <div className="flex items-center justify-between text-slate-400">
-                  <span>Package</span>
-                  <span className="font-bold text-white">{selectedPkg.amountLabel}</span>
-                </div>
-                <div className="flex items-center justify-between text-slate-400">
-                  <span>Base Price</span>
-                  <span className="font-mono-num text-slate-200">৳{selectedPricing.original}</span>
+                  )}
+                  {selectedPricing.estCashback > 0 && (
+                    <div className="flex items-center justify-between text-blue-700 font-bold">
+                      <span>Wallet Cashback</span>
+                      <span className="font-mono-num">+৳{selectedPricing.estCashback}</span>
+                    </div>
+                  )}
                 </div>
 
-                {activeOffer && !selectedPricing.eligible && (
-                  <div className="text-[11px] text-amber-300 font-semibold">
-                    ⚠️ {selectedPricing.reason}
+                {!currentUser && (
+                  <p className="flex items-center gap-2 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
+                    <LogIn className="w-4 h-4 shrink-0" />
+                    <span>অর্ডার করতে অনুগ্রহ করে আগে Login করুন।</span>
+                  </p>
+                )}
+
+                {checkoutError && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-bold text-red-700">
+                    {checkoutError}
                   </div>
                 )}
 
-                {selectedPricing.offerDiscount > 0 && (
-                  <div className="flex items-center justify-between text-emerald-400 text-xs font-semibold">
-                    <span>Spin Offer ({activeOffer?.code})</span>
-                    <span className="font-mono-num">-৳{selectedPricing.offerDiscount}</span>
-                  </div>
-                )}
-                {selectedPricing.bonusExtra && (
-                  <div className="flex items-center justify-between text-sky-300 text-xs font-semibold">
-                    <span>Bonus Reward</span>
-                    <span>{selectedPricing.bonusExtra}</span>
-                  </div>
-                )}
-                {selectedPricing.flashDiscount > 0 && (
-                  <div className="flex items-center justify-between text-amber-300 text-xs font-semibold">
-                    <span>Flash Sale (+{flashSale?.extraPercent}%)</span>
-                    <span className="font-mono-num">-৳{selectedPricing.flashDiscount}</span>
-                  </div>
-                )}
-                {selectedPricing.vipDiscount > 0 && (
-                  <div className="flex items-center justify-between text-purple-300 text-xs font-semibold">
-                    <span>{vipStatus.rank} VIP Discount</span>
-                    <span className="font-mono-num">-৳{selectedPricing.vipDiscount}</span>
-                  </div>
-                )}
-                {selectedPricing.promoDiscount > 0 && (
-                  <div className="flex items-center justify-between text-emerald-400 text-xs font-semibold">
-                    <span>Promo ({appliedPromo?.code})</span>
-                    <span className="font-mono-num">-৳{selectedPricing.promoDiscount}</span>
-                  </div>
-                )}
-
-                <div className="pt-2.5 border-t border-slate-800 flex items-baseline justify-between">
-                  <span className="font-bold text-white text-sm sm:text-base">Total Payable</span>
-                  <span className="font-mono-num text-2xl font-black text-amber-300">
-                    ৳{selectedPricing.final}
+                <button
+                  type="submit"
+                  disabled={submittingOrder || Boolean(checkoutTransition) || selectedGame.active === false}
+                  style={ctaGradientStyle}
+                  className="w-full h-[52px] rounded-[14px] text-white text-sm sm:text-base font-extrabold shadow-[0_10px_22px_-10px_rgba(37,99,235,0.85)] hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
+                >
+                  {submittingOrder || checkoutTransition ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Wallet className="w-4 h-4" />
+                  )}
+                  <span>
+                    {submittingOrder
+                      ? 'অর্ডার প্রসেস হচ্ছে...'
+                      : currentUser
+                      ? `Order Now · ৳${selectedPricing.final}`
+                      : 'Login to Purchase'}
                   </span>
+                </button>
+
+                <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#666b85]">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                  <span>প্রতিটি অর্ডারে পাবেন +১ স্পিন ও +১ গোল্ডেন স্পিন বোনাস</span>
                 </div>
-                {selectedPricing.estCashback > 0 && (
-                  <div className="text-xs font-semibold text-emerald-300 text-right">
-                    Earn +৳{selectedPricing.estCashback} Wallet Cashback
-                  </div>
-                )}
-              </div>
-
-              {checkoutError && (
-                <div className="rounded-xl border border-red-500/40 bg-red-950/30 px-3.5 py-2.5 text-xs font-semibold text-red-300">
-                  {checkoutError}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={submittingOrder || Boolean(checkoutTransition) || selectedGame.active === false}
-                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-400 via-blue-500 to-blue-600 hover:from-sky-300 hover:via-blue-400 hover:to-blue-500 text-white text-sm font-extrabold shadow-lg shadow-blue-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 active:scale-[0.98]"
-              >
-                {submittingOrder || checkoutTransition ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Wallet className="w-4 h-4" />
-                )}
-                <span>
-                  {submittingOrder
-                    ? 'অর্ডার প্রসেস হচ্ছে...'
-                    : checkoutTransition
-                    ? 'গেটওয়ে চালু হচ্ছে...'
-                    : currentUser
-                    ? `Complete Purchase · ৳${selectedPricing.final}`
-                    : 'Sign In to Checkout'}
-                </span>
-              </button>
-
-              <div className="flex items-center justify-center gap-2 text-xs text-slate-400">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>
-                  {paymentMethod === 'Wallet Pay'
-                    ? 'Instant Wallet · Earns +1 Spin & +1 Golden Spin'
-                    : 'TrxID Verified · Earns +1 Spin & +1 Golden Spin'}
-                </span>
               </div>
             </form>
 
-            {/* Order Submitted Confirmation Card */}
+            {/* Latest Order Confirmation Card */}
             {lastOrder && (
-              <div className="rounded-2xl border border-emerald-500/40 bg-emerald-950/25 p-4 space-y-2">
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-300 min-w-0">
-                    <Receipt className="w-4 h-4 shrink-0" />
-                    <span className="truncate font-mono-num">Order Submitted · {lastOrder.id}</span>
+                  <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-emerald-800">
+                    <Receipt className="w-4 h-4" />
+                    <span className="font-mono-num">Order Submitted · {lastOrder.id}</span>
                   </div>
                   <span
-                    className={`px-2.5 py-0.5 rounded-md border text-[11px] font-bold shrink-0 ${getStatusColorClass(
+                    className={`px-2 py-0.5 rounded-md border text-[11px] font-bold ${getStatusBadgeClass(
                       lastOrder.status
                     )}`}
                   >
                     {lastOrder.status || 'Pending'}
                   </span>
                 </div>
-
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Order for <strong className="text-white">{lastOrder.packageLabel}</strong> (UID{' '}
-                  <span className="font-mono-num font-bold text-amber-300">
-                    {lastOrder.playerUid}
-                  </span>
-                  ) via {lastOrder.paymentMethod}. You earned{' '}
-                  <span className="font-bold text-amber-300">+1 Spin &amp; +1 Golden Spin!</span>
+                <p className="text-xs text-emerald-900">
+                  <strong>{lastOrder.packageLabel}</strong> (UID:{' '}
+                  <strong className="font-mono-num">{lastOrder.playerUid}</strong>) · ৳
+                  {lastOrder.finalPrice} ({lastOrder.paymentMethod})
                 </p>
-
-                <div className="flex items-center justify-between gap-2 pt-1 text-[11px]">
-                  {lastOrder.screenshotUrl ? (
-                    <button
-                      type="button"
-                      onClick={() => setPreviewProofUrl(lastOrder.screenshotUrl || '')}
-                      className="inline-flex items-center gap-1 text-emerald-300 hover:text-emerald-200 font-semibold cursor-pointer"
-                    >
-                      <Camera className="w-3.5 h-3.5" />
-                      <span>Payment Screenshot Attached</span>
-                    </button>
-                  ) : (
-                    <span className="text-slate-400">{lastOrder.createdAt}</span>
-                  )}
+                <div className="flex items-center justify-between text-xs pt-1">
                   <button
                     type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setSummaryModalOrder(lastOrder);
-                    }}
-                    className="font-bold text-sky-300 hover:text-sky-200 cursor-pointer"
+                    onClick={() => setSummaryModalOrder(lastOrder)}
+                    className="font-extrabold text-blue-700 hover:underline cursor-pointer"
                   >
-                    Transaction Summary →
+                    View Receipt →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setView('orders')}
+                    className="font-extrabold text-emerald-700 hover:underline cursor-pointer"
+                  >
+                    All My Orders →
                   </button>
                 </div>
               </div>
             )}
 
-            {/* Recent Purchases & Live Status Card */}
-            <div className="rounded-2xl border border-slate-800 bg-[#121923] p-5">
-              <div className="flex items-center justify-between gap-2 mb-3.5">
-                <h2 className="text-base font-bold text-white">Recent Purchases &amp; Live Status</h2>
-                {orders.length > 0 && (
-                  <span className="text-[11px] font-mono-num text-slate-400">
-                    {orders.length} total
-                  </span>
+            {/* Rules & Conditions */}
+            <section className="rounded-[22px] bg-white border border-[#e1e8f5] overflow-hidden">
+              <div className="flex items-center gap-2.5 px-4 py-3.5 border-b border-[#e1e8f5] bg-[#f8fbff]">
+                <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
+                <h2 className="text-base font-extrabold text-[#0f172a]">
+                  Rules &amp; Conditions
+                </h2>
+              </div>
+              <div className="p-4 text-xs sm:text-[13px] leading-relaxed text-[#475569] space-y-2.5">
+                {selectedGame.id === 'guild-glory-bot' ? (
+                  <>
+                    <p className="font-bold text-[#0f172a]">
+                      অবশ্যই আপনার গিল্ডের Approval Method হতে হবে নিম্নরূপ :
+                    </p>
+                    <div className="rounded-xl border border-violet-200 bg-violet-50 p-3 font-mono-num text-xs font-bold text-violet-900 space-y-0.5">
+                      <div>Auto Approval : OFF</div>
+                      <div>Lv.: Default</div>
+                      <div>BR-RANKED: Default</div>
+                      <div>CS-RANKED: Default</div>
+                      <div>Guild Invitation List: No Join Request</div>
+                    </div>
+                    <p>
+                      যদি আপনার গিল্ডে ইতিমধ্যেই কিছু সংখ্যক প্লেয়ার জয়েন রিকোয়েস্ট দিয়ে থাকে তাহলে সেগুলো বাতিল বা কেটে দিতে হবে অথবা একসেপ্ট করতে পারেন, কিন্তু গিল্ড এ্যাপ্লিকেশনে কোনো প্লেয়ারকে ঝুলিয়ে রাখা যাবে না!
+                    </p>
+                    <p>
+                      আমাদের গিল্ড বট আপনার গিল্ডে জয়েন হওয়ার ৩০ মিনিটের মধ্যে কাজ শুরু করে দেবে। আমাদের গ্লোরি বট ৪ থেকে ৬ ঘণ্টার মধ্যে সব গ্লোরি দেওয়া সম্পূর্ণ করে দেবে। গ্লোরি যুক্ত হওয়ার আগে বটকে কিক দিলে কর্তৃপক্ষ দায়ী থাকবে না।
+                    </p>
+                  </>
+                ) : (
+                  <ul className="list-disc pl-5 space-y-1.5">
+                    <li>
+                      সঠিক প্লেয়ার আইডি দিয়ে অর্ডার করুন। ভুল আইডিতে টপআপ হয়ে গেলে কর্তৃপক্ষ দায়ী থাকবে না।
+                    </li>
+                    <li>অর্ডার করার আগে আইডির নাম চেক করে নিন।</li>
+                    <li>টপআপ সম্পন্ন হতে সাধারণত ২ সেকেন্ড থেকে কয়েক মিনিট সময় লাগতে পারে।</li>
+                    <li>একবার অর্ডার সাবমিট করার পর বাতিল বা রিফান্ড করা হয় না।</li>
+                    <li>যেকোনো সমস্যায় অর্ডারের স্ক্রিনশট সহ টেলিগ্রামে যোগাযোগ করুন।</li>
+                  </ul>
                 )}
               </div>
+            </section>
+          </main>
+        )}
 
-              {orders.length === 0 ? (
-                <p className="text-xs text-slate-400 text-center py-4">
-                  No orders yet. Place a top-up order to view live status here.
-                </p>
-              ) : (
-                <div className="space-y-2.5 max-h-72 overflow-y-auto pr-0.5">
-                  {orders.slice(0, 6).map((ord) => {
-                    const msgCount = ord.supportMessages?.length ?? 0;
-                    return (
-                      <div
-                        key={ord.id}
-                        className="rounded-xl border border-slate-800 bg-[#0b1017] p-3.5 text-xs space-y-2"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              soundEngine.playClick();
-                              setSummaryModalOrder(ord);
-                            }}
-                            className="font-bold text-white hover:text-sky-300 text-left truncate cursor-pointer transition-colors"
-                          >
-                            {ord.gameName} · {ord.packageLabel}
-                          </button>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span
-                              className={`px-2 py-0.5 rounded-md border text-[10.5px] font-bold ${getStatusColorClass(
-                                ord.status
-                              )}`}
-                            >
-                              {ord.status}
-                            </span>
-                            <span className="font-mono-num font-extrabold text-amber-300">
-                              ৳{ord.finalPrice}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              soundEngine.playClick();
-                              setSummaryModalOrder(ord);
-                            }}
-                            className="font-mono-num text-slate-400 hover:text-slate-300 truncate text-left cursor-pointer"
-                          >
-                            {ord.id} · UID {ord.playerUid}
-                            {ord.trxId ? ` · TrxID: ${ord.trxId}` : ''}
-                            {ord.screenshotUrl ? ' · 📸' : ''}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              soundEngine.playClick();
-                              setSupportOrderId(ord.id);
-                            }}
-                            className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-bold shrink-0 cursor-pointer"
-                          >
-                            <MessageCircle className="w-3.5 h-3.5" />
-                            <span>Need Help?{msgCount > 0 ? ` (${msgCount})` : ''}</span>
-                          </button>
-                        </div>
-                        {(ord.autoDeliveryStatus || ord.deliveredNickname) && (
-                          <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80 text-[10.5px]">
-                            <span
-                              className={`font-bold ${
-                                ord.autoDeliveryStatus === 'Delivered'
-                                  ? 'text-emerald-300'
-                                  : ord.autoDeliveryStatus === 'InProgress'
-                                  ? 'text-sky-300'
-                                  : ord.autoDeliveryStatus === 'Failed'
-                                  ? 'text-amber-300'
-                                  : 'text-slate-400'
-                              }`}
-                            >
-                              {ord.autoDeliveryStatus === 'Delivered'
-                                ? '⚡ Bot Delivered'
-                                : ord.autoDeliveryStatus === 'InProgress'
-                                ? '🤖 Bot Delivering...'
-                                : ord.autoDeliveryStatus === 'Failed'
-                                ? '⏳ Queued for Admin'
-                                : '🤖 Auto-Bot Queued'}
-                            </span>
-                            {ord.deliveredNickname && (
-                              <span className="font-semibold text-emerald-300 truncate">
-                                🎮 {ord.deliveredNickname}
-                              </span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Top 100 Spend Leaderboard */}
-        <SpendLeaderboard
-          leaderboard={leaderboard}
-          currentUserName={currentUser?.name || null}
-        />
-
-        {/* Live Recent Orders + App & Telegram Promo Strip */}
-        <RecentOrdersLiveCard
-          recentOrders={recentOrders}
-          supportConfig={supportConfig}
-          siteSettings={siteSettings}
-          onRefresh={() => onRefreshRecentOrders?.()}
-        />
-
-        {/* Support Footer */}
-        <footer className="mt-10 border-t border-slate-800/80 pt-7 pb-4 text-center space-y-4">
-          {(siteSettings?.footerNoticeText || siteSettings?.footerAlertText) && (
-            <div className="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
-              {siteSettings?.footerNoticeText && (
-                <div className="rounded-xl border border-slate-700/80 bg-slate-900/70 p-3 text-xs text-slate-300">
-                  <div className="font-extrabold text-sky-300 mb-0.5">
-                    {siteSettings.footerNoticeTitle || 'নোটিশ:'}
-                  </div>
-                  <p className="leading-relaxed">{siteSettings.footerNoticeText}</p>
-                </div>
-              )}
-              {siteSettings?.footerAlertText && (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-950/25 p-3 text-xs text-amber-200/90">
-                  <div className="font-extrabold text-amber-300 mb-0.5">
-                    {siteSettings.footerAlertTitle || 'বিশেষ সতর্কতা:'}
-                  </div>
-                  <p className="leading-relaxed">{siteSettings.footerAlertText}</p>
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className="text-xs sm:text-sm text-slate-400">
-            All Rights Reserved |{' '}
+        {/* ============================================================
+            VIEW 3: UID CHECKER VIEW
+           ============================================================ */}
+        {view === 'uid-checker' && (
+          <main className="py-4 pb-16 space-y-4">
             <button
               type="button"
               onClick={() => {
                 soundEngine.playClick();
-                setIsBrandShowcaseOpen(true);
+                setView('home');
               }}
-              className="font-bold text-sky-400 hover:text-sky-300 hover:underline transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#e1e8f5] text-xs font-bold text-[#666b85] hover:text-blue-600 cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back</span>
+            </button>
+
+            <section className="rounded-[24px] bg-gradient-to-br from-white to-[#e8f0ff] border border-[#e1e8f5] p-4 flex items-center gap-4">
+              <div className="w-[86px] h-[86px] rounded-[20px] border border-[#e1e8f5] bg-white p-1.5 shrink-0">
+                <img
+                  src={uidCheckerCardImg}
+                  alt="UID Checker"
+                  className="w-full h-full object-cover rounded-[14px]"
+                />
+              </div>
+              <div>
+                <h1 className="text-xl sm:text-2xl font-black text-[#0f172a]">UID CHECKER</h1>
+                <span className="inline-flex items-center gap-1.5 mt-1.5 px-3 py-1 rounded-full bg-[#e8f0ff] border border-[#c9daff] text-blue-600 text-xs font-extrabold">
+                  <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                  <span>ফ্রি ও ইনস্ট্যান্ট চেক</span>
+                </span>
+              </div>
+            </section>
+
+            <form
+              onSubmit={handleDedicatedUidCheck}
+              className="rounded-[22px] bg-white border border-[#e1e8f5] shadow-sm overflow-hidden"
+            >
+              <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#e1e8f5]">
+                <span
+                  style={ctaGradientStyle}
+                  className="w-8 h-8 rounded-full text-white font-black text-sm flex items-center justify-center"
+                >
+                  1
+                </span>
+                <h2 className="text-base font-extrabold text-[#0f172a]">Account Info</h2>
+              </div>
+              <div className="p-4 space-y-3">
+                <label htmlFor="uc-inp" className="block text-sm font-bold text-[#0f172a]">
+                  প্লেয়ার আইডি বসান
+                </label>
+                <input
+                  id="uc-inp"
+                  type="text"
+                  inputMode="numeric"
+                  value={checkerUidInput}
+                  onChange={(e) => {
+                    setCheckerUidInput(e.target.value);
+                    setCheckerError('');
+                  }}
+                  placeholder="যেমন: 2149083712"
+                  className="w-full h-[52px] px-4 rounded-[14px] border-[1.5px] border-[#bcd0fb] bg-white text-base font-mono-num text-[#0f172a] outline-none focus:border-blue-600"
+                />
+                <button
+                  type="submit"
+                  disabled={checkerLoading}
+                  style={ctaGradientStyle}
+                  className="w-full h-[50px] rounded-[14px] text-white text-sm font-bold shadow-[0_10px_22px_-10px_rgba(37,99,235,0.85)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-65"
+                >
+                  {checkerLoading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>তথ্য সংগ্রহ চলছে...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Search className="w-4 h-4" />
+                      <span>আপনার গেম আইডির ইনফো চেক করুন</span>
+                    </>
+                  )}
+                </button>
+
+                {checkerError && (
+                  <p className="rounded-xl border border-red-200 bg-red-50 text-red-700 px-3.5 py-2.5 text-xs font-bold">
+                    {checkerError}
+                  </p>
+                )}
+
+                {checkerResult && (
+                  <div className="mt-3 rounded-[22px] bg-gradient-to-br from-[#0a3a95] via-[#1565d8] to-[#0a2f7a] text-white p-5 shadow-xl space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <div className="text-[11px] uppercase tracking-wider text-blue-200 font-bold">
+                          Free Fire Player Verified
+                        </div>
+                        <h3 className="text-xl font-black">{checkerResult.name}</h3>
+                        <div className="text-xs font-mono-num text-blue-100 mt-0.5">
+                          UID: {checkerResult.uid}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPlayerUid(checkerResult.uid);
+                          openProductPage('uid-topup');
+                          setPlayerUid(checkerResult.uid);
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black cursor-pointer shrink-0"
+                      >
+                        Top-Up This ID →
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-white/15 text-xs">
+                      <div className="rounded-xl bg-white/10 px-3 py-2">
+                        <div className="text-[10px] text-blue-200">Region</div>
+                        <div className="font-extrabold">{checkerResult.region || 'BD'}</div>
+                      </div>
+                      {checkerResult.level && (
+                        <div className="rounded-xl bg-white/10 px-3 py-2">
+                          <div className="text-[10px] text-blue-200">Level</div>
+                          <div className="font-extrabold font-mono-num">{checkerResult.level}</div>
+                        </div>
+                      )}
+                      {checkerResult.likes && (
+                        <div className="rounded-xl bg-white/10 px-3 py-2">
+                          <div className="text-[10px] text-blue-200">Likes</div>
+                          <div className="font-extrabold font-mono-num">{checkerResult.likes}</div>
+                        </div>
+                      )}
+                      {checkerResult.guild && (
+                        <div className="rounded-xl bg-white/10 px-3 py-2">
+                          <div className="text-[10px] text-blue-200">Guild</div>
+                          <div className="font-extrabold truncate">{checkerResult.guild}</div>
+                        </div>
+                      )}
+                    </div>
+                    {checkerResult.bio && (
+                      <div className="rounded-xl bg-black/20 px-3 py-2 text-xs text-blue-100">
+                        Bio: {checkerResult.bio}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </form>
+          </main>
+        )}
+
+        {/* ============================================================
+            VIEW 4: MY ORDERS VIEW
+           ============================================================ */}
+        {view === 'orders' && (
+          <main className="py-4 pb-16 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setView('home')}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-[#e1e8f5] text-xs font-bold text-[#666b85] cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Home</span>
+                </button>
+                <h1 className="text-xl font-black text-[#0f172a]">My Orders</h1>
+              </div>
+              <button
+                type="button"
+                onClick={() => openProductPage('uid-topup')}
+                style={ctaGradientStyle}
+                className="px-3.5 py-2 rounded-full text-white text-xs font-extrabold cursor-pointer"
+              >
+                + New Top-Up
+              </button>
+            </div>
+
+            {orders.length === 0 ? (
+              <div className="rounded-[24px] bg-white border border-[#e1e8f5] p-10 text-center space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 mx-auto flex items-center justify-center">
+                  <ShoppingBag className="w-7 h-7" />
+                </div>
+                <h3 className="text-base font-extrabold text-[#0f172a]">কোনো অর্ডার নেই</h3>
+                <p className="text-xs text-[#666b85]">
+                  আপনার করা অর্ডারগুলো এখানে লাইভ স্ট্যাটাস সহ দেখা যাবে।
+                </p>
+                <button
+                  type="button"
+                  onClick={() => openProductPage('uid-topup')}
+                  style={ctaGradientStyle}
+                  className="px-5 py-2.5 rounded-xl text-white text-xs font-extrabold cursor-pointer"
+                >
+                  Order Diamond Now
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {orders.map((ord) => {
+                  const msgCount = ord.supportMessages?.length ?? 0;
+                  return (
+                    <div
+                      key={ord.id}
+                      className="rounded-2xl bg-white border border-[#e1e8f5] p-4 shadow-xs space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSummaryModalOrder(ord)}
+                          className="text-sm font-extrabold text-[#0f172a] hover:text-blue-600 text-left cursor-pointer"
+                        >
+                          {ord.gameName} · {ord.packageLabel}
+                        </button>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${getStatusBadgeClass(
+                              ord.status
+                            )}`}
+                          >
+                            {ord.status || 'Pending'}
+                          </span>
+                          <span className="font-mono-num font-black text-blue-600 text-sm">
+                            ৳{ord.finalPrice}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#666b85]">
+                        <span className="font-mono-num">
+                          {ord.id} · UID: {ord.playerUid}
+                          {ord.trxId ? ` · TrxID: ${ord.trxId}` : ''}
+                        </span>
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setSupportOrderId(ord.id)}
+                            className="font-bold text-blue-600 hover:underline cursor-pointer"
+                          >
+                            Need Help?{msgCount > 0 ? ` (${msgCount})` : ''}
+                          </button>
+                          <a
+                            href={buildOrderWaHref(ord)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-bold text-emerald-600 hover:underline"
+                          >
+                            WhatsApp
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </main>
+        )}
+
+        {/* ============================================================
+            VIEW 5: MY CODES & WON OFFERS VIEW
+           ============================================================ */}
+        {view === 'codes' && (
+          <main className="py-4 pb-16 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setView('home')}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-[#e1e8f5] text-xs font-bold text-[#666b85] cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Home</span>
+                </button>
+                <h1 className="text-xl font-black text-[#0f172a]">My Codes &amp; Offers</h1>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenSpinModal('spin')}
+                className="px-3.5 py-2 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Disc3 className="w-3.5 h-3.5" />
+                <span>Win Codes</span>
+              </button>
+            </div>
+
+            {offers.length === 0 ? (
+              <div className="rounded-[24px] bg-white border border-[#e1e8f5] p-10 text-center space-y-3">
+                <h3 className="text-base font-extrabold text-[#0f172a]">No code data found!</h3>
+                <p className="text-xs text-[#666b85]">
+                  স্পিন হুইল ঘুরিয়ে অথবা অর্ডার করে এক্সক্লুসিভ ডিসকাউন্ট কোড জিতে নিন।
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onOpenSpinModal('spin')}
+                    style={ctaGradientStyle}
+                    className="px-5 py-2.5 rounded-xl text-white text-xs font-extrabold cursor-pointer"
+                  >
+                    OPEN SPIN WHEEL
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openProductPage('uid-topup')}
+                    className="px-5 py-2.5 rounded-xl bg-slate-100 text-[#0f172a] text-xs font-extrabold cursor-pointer"
+                  >
+                    ORDER NOW
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {offers.map((off) => {
+                  const expired = isOfferExpired(off.expiresAt, nowTick);
+                  const isActive = activeOffer?.id === off.id;
+                  return (
+                    <div
+                      key={off.id}
+                      className={`rounded-2xl bg-white border p-4 space-y-2.5 ${
+                        isActive
+                          ? 'border-blue-600 ring-2 ring-blue-600/15'
+                          : 'border-[#e1e8f5]'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="text-sm font-extrabold text-[#0f172a]">{off.title}</div>
+                          <div className="text-xs text-[#666b85] mt-0.5">{off.description}</div>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase shrink-0 ${
+                            off.used
+                              ? 'bg-slate-100 text-slate-500'
+                              : expired
+                              ? 'bg-red-50 text-red-600'
+                              : 'bg-emerald-50 text-emerald-700'
+                          }`}
+                        >
+                          {off.used ? 'Used' : expired ? 'Expired' : 'Active'}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <div className="flex items-center gap-2">
+                          <code className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-black font-mono-num">
+                            {off.code}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(off.code);
+                              setCopiedOfferCode(off.code);
+                              window.setTimeout(() => setCopiedOfferCode(null), 1600);
+                            }}
+                            className="text-[11px] font-bold text-[#666b85] hover:text-blue-600 cursor-pointer"
+                          >
+                            {copiedOfferCode === off.code ? 'Copied!' : 'Copy'}
+                          </button>
+                        </div>
+
+                        {!off.used && !expired && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onSelectActiveOffer(off.id);
+                              openProductPage('uid-topup');
+                            }}
+                            style={ctaGradientStyle}
+                            className="px-3 py-1.5 rounded-xl text-white text-xs font-extrabold cursor-pointer"
+                          >
+                            Apply &amp; Order
+                          </button>
+                        )}
+                      </div>
+                      {!off.used && !expired && off.expiresAt && (
+                        <div className="text-[11px] font-semibold text-amber-700 flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          <span>Expires in {formatOfferExpiry(off.expiresAt, nowTick)}</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </main>
+        )}
+
+        {/* ============================================================
+            AUTHENTIC LIGHT FOOTER (FFX Style)
+           ============================================================ */}
+        <footer className="mt-8 pt-6 pb-28 md:pb-12 border-t border-[#e1e8f5] space-y-5">
+          {/* Trust Chips */}
+          <div className="flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#e1e8f5] text-xs font-bold text-[#0f172a]">
+              <Zap className="w-3.5 h-3.5 text-blue-600" />
+              <span>দ্রুত</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#e1e8f5] text-xs font-bold text-[#0f172a]">
+              <Shield className="w-3.5 h-3.5 text-blue-600" />
+              <span>নিরাপদ</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#e1e8f5] text-xs font-bold text-[#0f172a]">
+              <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
+              <span>নির্ভরযোগ্য</span>
+            </span>
+          </div>
+
+          {/* Notice & Warning Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="flex gap-3 p-3.5 rounded-[18px] bg-white border border-[#e1e8f5]">
+              <span className="w-9 h-9 rounded-xl bg-[#e8f0ff] text-blue-600 flex items-center justify-center shrink-0">
+                <Info className="w-4 h-4" />
+              </span>
+              <div className="text-xs leading-relaxed text-[#666b85]">
+                <b className="text-[#0f172a] text-[13px] block mb-0.5">
+                  {siteSettings?.footerNoticeTitle || 'নোটিশ:'}
+                </b>
+                <p>
+                  {siteSettings?.footerNoticeText ||
+                    'যেকোনো অর্ডার-সংক্রান্ত সমস্যার জন্য Telegram-এ অর্ডারের স্ক্রিনশট এবং পেমেন্টের ট্রানজেকশন আইডি লিখে মেসেজ দিন।'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-3 p-3.5 rounded-[18px] bg-[#fff8eb] border border-[#fde7b8]">
+              <span className="w-9 h-9 rounded-xl bg-[#fde9bd] text-[#b45309] flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-4 h-4" />
+              </span>
+              <div className="text-xs leading-relaxed text-[#92400e]">
+                <b className="text-[13px] block mb-0.5">
+                  {siteSettings?.footerAlertTitle || 'বিশেষ সতর্কতা:'}
+                </b>
+                <p>
+                  {siteSettings?.footerAlertText ||
+                    '১৮ বছরের নিচে অভিভাবকের অনুমতি ছাড়া অর্ডার করা সম্পূর্ণ নিষিদ্ধ।'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Contact Us Cards */}
+          <div className="space-y-3">
+            <h2 className="text-xl font-black text-[#0f172a]">Contact Us</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <a
+                href={tgChannelHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3.5 p-4 rounded-[20px] bg-white border border-[#e1e8f5] hover:border-blue-300 transition-colors"
+              >
+                <span className="w-11 h-11 rounded-full bg-[#0a8fd6] text-white flex items-center justify-center shrink-0">
+                  <MessageCircle className="w-5 h-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-extrabold text-[#0f172a] flex items-center gap-1.5">
+                    <span>{siteSettings?.helplineTitle || 'Telegram HelpLine'}</span>
+                    <VerifiedBadgeSvg className="w-4 h-4" />
+                  </div>
+                  <div className="text-xs text-[#666b85] flex items-center gap-1 mt-0.5">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>{siteSettings?.helplineHours || 'সকাল ৮টা থেকে রাত ১২টা'}</span>
+                  </div>
+                </div>
+                <span className="w-8 h-8 rounded-full bg-[#e8f0ff] text-blue-600 flex items-center justify-center shrink-0">
+                  <ArrowRight className="w-4 h-4" />
+                </span>
+              </a>
+
+              <a
+                href={`https://wa.me/${waClean}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3.5 p-4 rounded-[20px] bg-white border border-[#e1e8f5] hover:border-emerald-300 transition-colors"
+              >
+                <span className="w-11 h-11 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                  <MessageCircle className="w-5 h-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-extrabold text-[#0f172a] flex items-center gap-1.5">
+                    <span>WhatsApp Support</span>
+                    <VerifiedBadgeSvg className="w-4 h-4" />
+                  </div>
+                  <div className="text-xs text-[#666b85] mt-0.5">Instant Order Help</div>
+                </div>
+                <span className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                  <ArrowRight className="w-4 h-4" />
+                </span>
+              </a>
+            </div>
+          </div>
+
+          {/* Mobile App Download Banner matching FFX .dl */}
+          <section
+            style={{
+              background: `linear-gradient(135deg, ${accentColor}, ${primaryColor} 58%, #1e3a8a)`,
+            }}
+            className="rounded-[26px] p-6 text-center text-white shadow-[0_22px_44px_-22px_rgba(29,78,216,0.8)] relative overflow-hidden"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center mx-auto mb-3">
+              <Smartphone className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-black tracking-wide mb-4">
+              DOWNLOAD OUR MOBILE APP
+            </h3>
+            <div className="flex justify-center">
+              <PWAInstallButton
+                appDownloadMode={siteSettings?.appDownloadMode}
+                appDownloadUrl={siteSettings?.appDownloadUrl}
+                logoUrl={brandLogo}
+                siteName={brandName}
+              />
+            </div>
+          </section>
+
+          {/* Copyright */}
+          <div className="text-center text-xs text-[#666b85] pt-2">
+            ©{' '}
+            <button
+              type="button"
+              onClick={() => setIsBrandShowcaseOpen(true)}
+              className="font-extrabold text-blue-600 hover:underline cursor-pointer"
             >
               {brandName}
-            </button>{' '}
-            · Instant Game Top-Up &amp; Spin Store
+            </button>
+            . All rights reserved.
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <a
-              href={`https://wa.me/${waClean}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-emerald-500/40 bg-emerald-950/30 hover:bg-emerald-900/40 text-emerald-300 text-xs font-bold transition-colors"
+        </footer>
+      </div>
+
+      {/* FLOATING SUPPORT BUTTON (FAB) */}
+      <div className="fixed right-4 bottom-[86px] md:bottom-6 z-40 flex flex-col items-end gap-2">
+        {fabOpen && (
+          <div className="flex flex-col items-end gap-2 animate-step-in">
+            <button
+              type="button"
+              onClick={() => {
+                setFabOpen(false);
+                onOpenSpinModal('spin');
+              }}
+              className="flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 rounded-full bg-white border border-[#e1e8f5] shadow-lg text-xs font-bold text-[#0f172a] cursor-pointer"
             >
-              <MessageCircle className="w-3.5 h-3.5" />
-              <span>WhatsApp Support</span>
-            </a>
+              <span>Spin &amp; Win</span>
+              <span className="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center">
+                <Disc3 className="w-4 h-4" />
+              </span>
+            </button>
             <a
               href={tgChannelHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold shadow-sm transition-colors"
+              className="flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 rounded-full bg-white border border-[#e1e8f5] shadow-lg text-xs font-bold text-[#0f172a]"
             >
-              <span className="w-7 h-7 rounded-full bg-[#2AABEE] text-white flex items-center justify-center shrink-0">
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    fillRule="evenodd"
-                    clipRule="evenodd"
-                    d="M21.5 3.2 2.7 10.6c-1 .4-1 1.2-.2 1.4l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.8c.3-1.2-.5-1.8-1.2-1.5zM8.4 13l9.2-5.8c.4-.3.8-.1.5.2l-7.6 6.9-.3 3.2z"
-                  />
-                </svg>
+              <span>Telegram</span>
+              <span className="w-8 h-8 rounded-full bg-[#1e88e5] text-white flex items-center justify-center">
+                <MessageCircle className="w-4 h-4" />
               </span>
-              <span className="inline-flex items-center gap-1 font-extrabold text-slate-900">
-                <span>{siteSettings?.helplineTitle || 'Telegram HelpLine'}</span>
-                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#0088cc"
-                    d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91C2.63 9.33 1.75 10.57 1.75 12s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"
-                  />
-                  <polygon
-                    fill="#ffffff"
-                    points="9.65 16.4 5.8 12.55 7.2 11.15 9.65 13.6 16.8 6.45 18.2 7.85"
-                  />
-                </svg>
-                {siteSettings?.helplineHours ? (
-                  <span className="text-slate-500 font-semibold ml-1">
-                    ({siteSettings.helplineHours})
-                  </span>
-                ) : null}
+            </a>
+            <a
+              href={`https://wa.me/${waClean}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 rounded-full bg-white border border-[#e1e8f5] shadow-lg text-xs font-bold text-[#0f172a]"
+            >
+              <span>WhatsApp</span>
+              <span className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center">
+                <MessageCircle className="w-4 h-4" />
               </span>
             </a>
           </div>
-        </footer>
-      </main>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playClick();
+            setFabOpen((o) => !o);
+          }}
+          style={ctaGradientStyle}
+          aria-label="Quick Support"
+          className="w-13 h-13 rounded-full text-white flex items-center justify-center shadow-[0_0_0_5px_rgba(37,99,235,0.16),0_12px_24px_-8px_rgba(37,99,235,0.85)] cursor-pointer active:scale-95 transition-transform"
+        >
+          {fabOpen ? <X className="w-5 h-5" /> : <Headphones className="w-5 h-5" />}
+        </button>
+      </div>
 
+      {/* MOBILE BOTTOM NAVIGATION DOCK (Exact FFX 5-Slot Bar) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed left-1/2 -translate-x-1/2 bottom-2 z-40 w-[min(calc(100%-20px),520px)] h-[66px] grid grid-cols-5 rounded-[24px] bg-white/95 backdrop-blur-xl border border-[#e1e8f5] shadow-[0_10px_28px_rgba(20,40,100,0.16)]"
+      >
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playClick();
+            setView('home');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className={`flex flex-col items-center justify-center gap-1 text-[10.5px] font-bold cursor-pointer relative ${
+            view === 'home' ? 'text-blue-600' : 'text-[#666b85]'
+          }`}
+        >
+          {view === 'home' && (
+            <span className="absolute top-1 w-4 h-[3px] rounded-full bg-blue-600" />
+          )}
+          <Home className="w-5 h-5" />
+          <span>Home</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playClick();
+            setView('orders');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className={`flex flex-col items-center justify-center gap-1 text-[10.5px] font-bold cursor-pointer relative ${
+            view === 'orders' ? 'text-blue-600' : 'text-[#666b85]'
+          }`}
+        >
+          {view === 'orders' && (
+            <span className="absolute top-1 w-4 h-[3px] rounded-full bg-blue-600" />
+          )}
+          <Package className="w-5 h-5" />
+          <span>My Orders</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openAddMoney(null)}
+          className="flex flex-col items-center justify-end pb-2 text-[10.5px] font-bold text-[#666b85] relative cursor-pointer"
+        >
+          <span
+            style={ctaGradientStyle}
+            className="absolute -top-5 w-14 h-14 rounded-full text-white flex items-center justify-center border-4 border-white shadow-[0_10px_22px_-4px_rgba(37,99,235,0.8)]"
+          >
+            <Plus className="w-6 h-6" />
+          </span>
+          <span>Add Money</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playClick();
+            setView('codes');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className={`flex flex-col items-center justify-center gap-1 text-[10.5px] font-bold cursor-pointer relative ${
+            view === 'codes' ? 'text-blue-600' : 'text-[#666b85]'
+          }`}
+        >
+          {view === 'codes' && (
+            <span className="absolute top-1 w-4 h-[3px] rounded-full bg-blue-600" />
+          )}
+          <Ticket className="w-5 h-5" />
+          <span>My Codes</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playClick();
+            if (currentUser) {
+              setIsAccountModalOpen(true);
+            } else {
+              onOpenSignIn();
+            }
+          }}
+          className="flex flex-col items-center justify-center gap-1 text-[10.5px] font-bold text-[#666b85] cursor-pointer"
+        >
+          <User className="w-5 h-5" />
+          <span>My Account</span>
+        </button>
+      </nav>
+
+      {/* ============================================================
+          MODALS (Wallet, Account, Brand Showcase, Summary, Support)
+         ============================================================ */}
       <WalletModal
         isOpen={isWalletModalOpen}
-        onClose={() => {
-          setIsWalletModalOpen(false);
-        }}
+        onClose={() => setIsWalletModalOpen(false)}
         walletBalanceBdt={walletBalanceBdt}
         cashbackPercent={walletCashbackPercent}
         paymentNumbers={paymentNumbers}
@@ -3306,7 +3285,11 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
               }
             : null
         }
-        onCompleteInstantOrder={async ({ paymentMethod: gwMethod, senderNumber: gwSender, trxId: gwTrx }) => {
+        onCompleteInstantOrder={async ({
+          paymentMethod: gwMethod,
+          senderNumber: gwSender,
+          trxId: gwTrx,
+        }) => {
           if (!pendingWalletCheckout) {
             return { ok: false, error: 'কোনো পেন্ডিং অর্ডার পাওয়া যায়নি।' };
           }
@@ -3393,12 +3376,7 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
         orders={orders}
         supportConfig={supportConfig}
         siteSettings={siteSettings}
-        onOpenAddMoney={() => {
-          setWalletInitialStep(1);
-          setWalletInitialAmountBdt(null);
-          setPendingWalletCheckout(null);
-          setIsWalletModalOpen(true);
-        }}
+        onOpenAddMoney={() => openAddMoney(null)}
         onOpenSignIn={onOpenSignIn}
         onSignOut={onSignOut}
         onOpenBrandShowcase={() => setIsBrandShowcaseOpen(true)}
@@ -3426,23 +3404,22 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
 
       {previewProofUrl && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
           onClick={() => setPreviewProofUrl('')}
         >
           <div
-            className="relative max-w-lg w-full rounded-2xl border border-slate-700 bg-[#121923] p-4 shadow-2xl"
+            className="relative max-w-lg w-full rounded-2xl bg-white p-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                <Camera className="w-4 h-4 text-emerald-400" />
-                Payment Screenshot Proof
+              <span className="text-xs font-extrabold text-[#0f172a] flex items-center gap-1.5">
+                <Camera className="w-4 h-4 text-blue-600" />
+                <span>Payment Screenshot Proof</span>
               </span>
               <button
                 type="button"
                 onClick={() => setPreviewProofUrl('')}
-                aria-label="Close screenshot preview"
-                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3450,47 +3427,36 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
             <img
               src={previewProofUrl}
               alt="Payment screenshot proof"
-              className="w-full max-h-[75vh] object-contain rounded-xl border border-slate-800 bg-black/40"
+              className="w-full max-h-[75vh] object-contain rounded-xl border border-slate-200 bg-slate-50"
             />
           </div>
         </div>
       )}
 
-      {welcomePopupOpen && siteSettings?.popupActive && (
+      {/* Optional Notice Modal (only opens when Notice bell is clicked) */}
+      {welcomePopupOpen && siteSettings?.popupText && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
           onClick={() => setWelcomePopupOpen(false)}
         >
           <div
-            className="relative w-full max-w-sm rounded-2xl border border-slate-700 bg-[#121923] overflow-hidden shadow-2xl animate-modal-in"
+            className="relative w-full max-w-sm rounded-[26px] bg-white overflow-hidden shadow-2xl animate-modal-in"
             onClick={(e) => e.stopPropagation()}
           >
-            {siteSettings.popupImageUrl && (
-              <img
-                src={siteSettings.popupImageUrl}
-                alt="Notification"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).style.display = 'none';
-                }}
-                className="w-full max-h-56 object-cover bg-slate-900"
-              />
-            )}
-            <div className="p-4 text-center space-y-3">
-              <p className="text-sm font-bold text-slate-100 whitespace-pre-line leading-relaxed">
+            <img
+              src={resolvePopupImageUrl(siteSettings.popupImageUrl)}
+              alt="Store Notice"
+              className="w-full max-h-48 object-cover bg-blue-50"
+            />
+            <div className="p-5 text-center space-y-4">
+              <p className="text-sm font-bold text-[#0f172a] whitespace-pre-line leading-relaxed">
                 {siteSettings.popupText}
               </p>
               <button
                 type="button"
                 onClick={() => setWelcomePopupOpen(false)}
-                style={
-                  useAdminTheme
-                    ? {
-                        backgroundColor: adminPalette.primary,
-                        color: adminPalette.onPrimary,
-                      }
-                    : undefined
-                }
-                className="w-full py-2.5 rounded-xl bg-amber-400 hover:brightness-110 text-slate-950 text-xs font-extrabold cursor-pointer"
+                style={ctaGradientStyle}
+                className="w-full py-3 rounded-full text-white text-xs font-black tracking-wide cursor-pointer"
               >
                 CLOSE
               </button>
@@ -3500,33 +3466,23 @@ export const TopUpStorefront: React.FC<TopUpStorefrontProps> = ({
       )}
 
       {checkoutTransition && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-950/70 backdrop-blur-sm animate-modal-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-950/65 backdrop-blur-sm animate-modal-in">
           <div className="w-full max-w-[325px] rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden text-center text-slate-900">
             <div className="h-1.5 w-full bg-gradient-to-r from-[#1565d8] via-cyan-500 to-emerald-500" />
             <div className="px-6 py-7 space-y-4">
-              <div className="relative mx-auto w-[74px] h-[74px] flex items-center justify-center">
+              <div className="relative mx-auto w-[72px] h-[72px] flex items-center justify-center">
                 <span className="absolute inset-0 rounded-full border-[3px] border-blue-100 border-t-[#1565d8] border-r-cyan-500 animate-spin" />
-                <div className="w-[54px] h-[54px] rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shadow-sm">
+                <div className="w-[52px] h-[52px] rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center">
                   <ShieldCheck className="w-7 h-7 text-[#1565d8]" />
                 </div>
               </div>
-              <div className="flex items-center justify-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#1565d8] animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span className="w-2 h-2 rounded-full bg-[#1565d8] animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span className="w-2 h-2 rounded-full bg-[#1565d8] animate-bounce" style={{ animationDelay: '300ms' }} />
-              </div>
               <div>
-                <h4 className="text-[16.5px] font-extrabold text-slate-900 leading-snug">
+                <h4 className="text-base font-extrabold text-slate-900">
                   {checkoutTransition.title}
                 </h4>
-                <p className="text-[12px] text-slate-500 mt-1.5 leading-relaxed">
-                  {checkoutTransition.subtitle}
-                </p>
+                <p className="text-xs text-slate-500 mt-1">{checkoutTransition.subtitle}</p>
               </div>
-              <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
-                <div className="h-full w-full rounded-full bg-gradient-to-r from-[#1565d8] via-cyan-500 to-emerald-500 animate-progress-fill-fast" />
-              </div>
-              <div className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold text-slate-600">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
                 <Lock className="w-3.5 h-3.5 text-emerald-600" />
                 <span>256-Bit SSL Encrypted</span>
               </div>

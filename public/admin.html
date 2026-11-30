@@ -761,6 +761,12 @@
         <button type="button" id="ghPushSubmitBtn" class="btn btn-emerald" style="width:100%;justify-content:center;padding:10px 14px;font-size:13px;">
           🚀 Push Full Project Now
         </button>
+        <button type="button" id="ghPullImgsBtn" class="btn btn-sky" style="width:100%;justify-content:center;padding:9px 14px;font-size:12.5px;">
+          📥 Import Images from GitHub Repo Here
+        </button>
+        <div style="font-size:10.5px;color:#94a3b8;line-height:1.45;background:#0b1017;border:1px solid #1e293b;border-radius:8px;padding:8px 10px;">
+          💡 <b style="color:#cbd5e1;">Render Deploy টিপস:</b> Render Settings-এ Build Command দিন <code style="color:#7dd3fc;">npm install && npm run build</code> এবং Start Command দিন <code style="color:#7dd3fc;">npm start</code>।
+        </div>
         <div id="ghPushStatus" class="msg" style="margin-top:2px;word-break:break-word;"></div>
       </div>
     </div>
@@ -1524,6 +1530,21 @@
       });
     }
 
+    async function uploadAdminImageFile(file, maxW, quality, isPngKeep) {
+      var dataUrl = await compressAdminImage(file, maxW, quality, isPngKeep);
+      var upRes = await api('/api/admin/upload-image', {
+        method: 'POST',
+        body: JSON.stringify({
+          filename: (file && file.name) ? file.name : 'image.jpg',
+          dataUrl: dataUrl
+        })
+      });
+      if (!upRes || !upRes.ok || !upRes.url) {
+        throw new Error((upRes && upRes.error) || 'Upload failed');
+      }
+      return upRes.url;
+    }
+
     function renderHeroBannersAdmin() {
       var el = document.getElementById('heroBannersAdminList');
       if (!el) return;
@@ -1533,7 +1554,7 @@
       }
       el.innerHTML = currentHeroBanners.map(function (hb, idx) {
         return '<div style="display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:#121923;border:1px solid #1e293b;">' +
-          '<img src="' + esc(hb.imageUrl) + '" alt="Slide" style="width:64px;height:36px;border-radius:6px;object-fit:cover;border:1px solid #334155;flex-shrink:0;" />' +
+          '<img src="' + esc(hb.imageUrl) + '" alt="Slide" onerror="this.style.opacity=\'0.25\'" style="width:64px;height:36px;border-radius:6px;object-fit:cover;border:1px solid #334155;flex-shrink:0;background:#0b1017;" />' +
           '<div style="flex:1;min-width:0;">' +
             '<input type="text" class="inp mono" style="padding:5px 8px;font-size:11px;margin-bottom:4px;" value="' + esc(hb.linkUrl || '') + '" placeholder="Optional click link..." onchange="updHeroBannerField(' + idx + ', \'linkUrl\', this.value)" />' +
           '</div>' +
@@ -1578,7 +1599,7 @@
       }
       el.innerHTML = currentProductCards.map(function (pc, idx) {
         return '<div style="display:flex;align-items:center;gap:9px;padding:9px;border-radius:10px;background:#121923;border:1px solid #1e293b;">' +
-          '<img id="pcPrev-' + idx + '" src="' + esc(pc.imageUrl) + '" alt="' + esc(pc.title) + '" style="width:48px;height:48px;border-radius:9px;object-fit:cover;border:1px solid #334155;flex-shrink:0;" />' +
+          '<img id="pcPrev-' + idx + '" src="' + esc(pc.imageUrl) + '" alt="' + esc(pc.title) + '" onerror="this.style.opacity=\'0.25\'" style="width:48px;height:48px;border-radius:9px;object-fit:cover;border:1px solid #334155;flex-shrink:0;background:#0b1017;" />' +
           '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;">' +
             '<input type="text" class="inp" style="padding:5px 8px;font-size:11.5px;font-weight:700;" value="' + esc(pc.title) + '" onchange="updProductCard(' + idx + ', \'title\', this.value)" />' +
             '<div style="display:flex;gap:5px;">' +
@@ -1596,16 +1617,18 @@
     window.handleProductCardUpload = async function (idx, input) {
       var file = input.files && input.files[0];
       if (!file) return;
+      var st = document.getElementById('siteSettingsStatus');
+      if (st) { st.className = 'msg'; st.textContent = '⏳ Uploading card image...'; }
       try {
-        var url = await compressAdminImage(file, 480, 0.84, false);
+        var url = await uploadAdminImageFile(file, 480, 0.85, false);
         if (currentProductCards[idx]) {
           currentProductCards[idx].imageUrl = url;
           var urlEl = document.getElementById('pcUrl-' + idx);
           if (urlEl) urlEl.value = url;
           updateImgPreview('pcPrev-' + idx, url);
         }
+        if (st) { st.className = 'msg'; st.textContent = '✅ Card image uploaded! Click Save Site Branding to apply.'; }
       } catch (e) {
-        var st = document.getElementById('siteSettingsStatus');
         if (st) { st.className = 'msg err'; st.textContent = '❌ ' + e.message; }
       } finally {
         input.value = '';
@@ -1762,34 +1785,50 @@
     document.getElementById('hbNewImg').addEventListener('input', function () { updateImgPreview('hbNewPreview', this.value); });
     document.getElementById('ssLogoFile').addEventListener('change', async function (e) {
       var f = e.target.files && e.target.files[0]; if (!f) return;
+      var st = document.getElementById('siteSettingsStatus');
+      if (st) { st.className = 'msg'; st.textContent = '⏳ Uploading logo...'; }
       try {
-        var u = await compressAdminImage(f, 512, 0.88, true);
+        var u = await uploadAdminImageFile(f, 512, 0.88, true);
         document.getElementById('ssLogoUrl').value = u;
         updateImgPreview('ssLogoPreview', u);
+        if (st) { st.className = 'msg'; st.textContent = '✅ Logo uploaded! Click Save Site Branding to apply.'; }
       } catch (err) {
-        var st = document.getElementById('siteSettingsStatus');
         if (st) { st.className = 'msg err'; st.textContent = '❌ ' + err.message; }
       } finally { e.target.value = ''; }
     });
     document.getElementById('ssPopupFile').addEventListener('change', async function (e) {
       var f = e.target.files && e.target.files[0]; if (!f) return;
+      var st = document.getElementById('siteSettingsStatus');
+      if (st) { st.className = 'msg'; st.textContent = '⏳ Uploading popup image...'; }
       try {
-        var u = await compressAdminImage(f, 800, 0.85, false);
+        var u = await uploadAdminImageFile(f, 800, 0.85, false);
         document.getElementById('ssPopupImg').value = u;
         updateImgPreview('ssPopupPreview', u);
+        if (st) { st.className = 'msg'; st.textContent = '✅ Popup uploaded! Click Save Site Branding to apply.'; }
       } catch (err) {
-        var st = document.getElementById('siteSettingsStatus');
         if (st) { st.className = 'msg err'; st.textContent = '❌ ' + err.message; }
       } finally { e.target.value = ''; }
     });
     document.getElementById('hbNewFile').addEventListener('change', async function (e) {
       var f = e.target.files && e.target.files[0]; if (!f) return;
+      var st = document.getElementById('siteSettingsStatus');
+      if (st) { st.className = 'msg'; st.textContent = '⏳ Uploading banner image...'; }
       try {
-        var u = await compressAdminImage(f, 1100, 0.84, false);
-        document.getElementById('hbNewImg').value = u;
-        updateImgPreview('hbNewPreview', u);
+        var u = await uploadAdminImageFile(f, 1100, 0.85, false);
+        currentHeroBanners.push({
+          id: 'hb-' + Date.now().toString(36),
+          imageUrl: u,
+          linkUrl: document.getElementById('hbNewLink').value.trim(),
+          alt: 'Banner ' + (currentHeroBanners.length + 1),
+          active: true
+        });
+        document.getElementById('hbNewImg').value = '';
+        document.getElementById('hbNewLink').value = '';
+        var pv = document.getElementById('hbNewPreview');
+        if (pv) pv.style.display = 'none';
+        renderHeroBannersAdmin();
+        if (st) { st.className = 'msg'; st.textContent = '✅ Banner uploaded & added! Click Save Site Branding to apply.'; }
       } catch (err) {
-        var st = document.getElementById('siteSettingsStatus');
         if (st) { st.className = 'msg err'; st.textContent = '❌ ' + err.message; }
       } finally { e.target.value = ''; }
     });
@@ -2272,6 +2311,40 @@
         } finally {
           ghSubmitBtn.disabled = false;
           ghSubmitBtn.textContent = '🚀 Push Full Project Now';
+        }
+      });
+    }
+
+    var ghPullImgsBtn = document.getElementById('ghPullImgsBtn');
+    if (ghPullImgsBtn) {
+      ghPullImgsBtn.addEventListener('click', async function () {
+        var repo = document.getElementById('ghRepoInput').value.trim();
+        var branch = document.getElementById('ghBranchInput').value.trim() || 'main';
+        var token = document.getElementById('ghTokenInput').value.trim();
+        if (!repo) {
+          ghStatusEl.className = 'msg err';
+          ghStatusEl.textContent = 'প্রথমে GitHub Repo-এর নাম বা লিংক দিন।';
+          return;
+        }
+        localStorage.setItem('crazy_gh_repo', repo);
+        ghPullImgsBtn.disabled = true;
+        ghPullImgsBtn.textContent = '⏳ Importing images from GitHub...';
+        ghStatusEl.className = 'msg';
+        ghStatusEl.textContent = 'GitHub থেকে ব্যানার ও কার্ডের ছবি আনা হচ্ছে...';
+        try {
+          var out = await api('/api/admin/github-pull-images', {
+            method: 'POST',
+            body: JSON.stringify({ repo: repo, branch: branch, token: token }),
+          });
+          ghStatusEl.className = 'msg';
+          ghStatusEl.textContent = '✅ GitHub থেকে সফলভাবে ' + (out.importedCount || 0) + 'টি ছবি এখানে সেভ হয়েছে!';
+          await loadDashboard();
+        } catch (err) {
+          ghStatusEl.className = 'msg err';
+          ghStatusEl.textContent = '❌ ' + (err && err.message ? err.message : 'GitHub import failed');
+        } finally {
+          ghPullImgsBtn.disabled = false;
+          ghPullImgsBtn.textContent = '📥 Import Images from GitHub Repo Here';
         }
       });
     }
