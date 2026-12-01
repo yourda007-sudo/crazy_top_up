@@ -170,37 +170,6 @@ export const TOPUP_GAMES: TopUpGame[] = [
     accentColor: '#7c3aed',
     active: true,
   },
-  {
-    id: '8ball',
-    name: '8 Ball Pool',
-    publisher: 'Miniclip',
-    currencyName: 'Pool Cash & Coins',
-    uidLabel: 'Unique ID',
-    uidPlaceholder: 'e.g. 318-492-014-8',
-    accentColor: '#0284c7',
-    active: true,
-  },
-  {
-    id: 'pubg',
-    name: 'PUBG Mobile',
-    publisher: 'Krafton',
-    currencyName: 'UC',
-    uidLabel: 'Character ID',
-    uidPlaceholder: 'e.g. 5189304721',
-    accentColor: '#eab308',
-    active: true,
-  },
-  {
-    id: 'mlbb',
-    name: 'Mobile Legends',
-    publisher: 'Moonton',
-    currencyName: 'Diamonds',
-    uidLabel: 'User ID (Zone)',
-    uidPlaceholder: 'e.g. 10492831 (2041)',
-    requiresZone: true,
-    accentColor: '#8b5cf6',
-    active: true,
-  },
 ];
 
 export const TOPUP_PACKAGES: TopUpPackage[] = [
@@ -266,28 +235,6 @@ export const TOPUP_PACKAGES: TopUpPackage[] = [
   { id: 'gb-8', gameId: 'guild-glory-bot', amountLabel: '8 Glory Bot', bonusLabel: '⚡ ২ সেকেন্ডে টপআপ', priceBdt: 290, popular: true, inStock: true },
   { id: 'gb-12', gameId: 'guild-glory-bot', amountLabel: '12 Glory Bot', bonusLabel: '⚡ ২ সেকেন্ডে টপআপ', priceBdt: 430, inStock: true },
   { id: 'gb-16', gameId: 'guild-glory-bot', amountLabel: '16 Glory Bot', bonusLabel: '⚡ ২ সেকেন্ডে টপআপ', priceBdt: 560, inStock: true },
-
-  // Secondary Multi-Games
-  { id: '8bp-1', gameId: '8ball', amountLabel: '60 Pool Cash', bonusLabel: '+10K Coins', priceBdt: 120, inStock: true },
-  { id: '8bp-2', gameId: '8ball', amountLabel: '200 Pool Cash', bonusLabel: '+50K Coins', priceBdt: 340, popular: true, inStock: true },
-  { id: '8bp-3', gameId: '8ball', amountLabel: '550 Pool Cash', bonusLabel: '+150K Coins', priceBdt: 820, inStock: true },
-  { id: '8bp-4', gameId: '8ball', amountLabel: '1,250 Pool Cash', bonusLabel: '+500K Coins', priceBdt: 1650, inStock: true },
-  { id: '8bp-5', gameId: '8ball', amountLabel: 'Pro Membership', bonusLabel: '30 Days VIP', priceBdt: 590, inStock: true },
-  { id: '8bp-6', gameId: '8ball', amountLabel: '3,000 Pool Cash', bonusLabel: '+2M Coins', priceBdt: 3450, inStock: true },
-
-  { id: 'pubg-1', gameId: 'pubg', amountLabel: '60 UC', bonusLabel: 'Global UID', priceBdt: 115, inStock: true },
-  { id: 'pubg-2', gameId: 'pubg', amountLabel: '325 UC', bonusLabel: '+25 Bonus UC', priceBdt: 540, popular: true, inStock: true },
-  { id: 'pubg-3', gameId: 'pubg', amountLabel: '660 UC', bonusLabel: '+60 Bonus UC', priceBdt: 1080, inStock: true },
-  { id: 'pubg-4', gameId: 'pubg', amountLabel: '1,800 UC', bonusLabel: '+300 Bonus UC', priceBdt: 2700, inStock: true },
-  { id: 'pubg-5', gameId: 'pubg', amountLabel: 'Royale Pass Pack', bonusLabel: 'Instant Code', priceBdt: 1120, inStock: true },
-  { id: 'pubg-6', gameId: 'pubg', amountLabel: '3,850 UC', bonusLabel: '+850 Bonus UC', priceBdt: 5400, inStock: true },
-
-  { id: 'ml-1', gameId: 'mlbb', amountLabel: '86 Diamonds', bonusLabel: '78 + 8 Bonus', priceBdt: 145, inStock: true },
-  { id: 'ml-2', gameId: 'mlbb', amountLabel: '257 Diamonds', bonusLabel: '234 + 23 Bonus', priceBdt: 425, popular: true, inStock: true },
-  { id: 'ml-3', gameId: 'mlbb', amountLabel: '514 Diamonds', bonusLabel: '468 + 46 Bonus', priceBdt: 840, inStock: true },
-  { id: 'ml-4', gameId: 'mlbb', amountLabel: 'Weekly Diamond Pass', bonusLabel: '220 Diamonds', priceBdt: 210, inStock: true },
-  { id: 'ml-5', gameId: 'mlbb', amountLabel: '1,050 Diamonds', bonusLabel: '955 + 95 Bonus', priceBdt: 1680, inStock: true },
-  { id: 'ml-6', gameId: 'mlbb', amountLabel: '2,195 Diamonds', bonusLabel: '1995 + 200 Bonus', priceBdt: 3350, inStock: true },
 ];
 
 export const VIP_RANKS: Array<{

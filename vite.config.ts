@@ -24,9 +24,9 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'Crazy_top_up (24)',
+          name: 'Crazy_Top_Up (24)',
           short_name: 'CrazyTopUp24',
-          description: 'Instant game top-up store & Spin & Win offers for 8 Ball Pool, Free Fire, PUBG Mobile, and Mobile Legends.',
+          description: 'Instant Free Fire Top-Up, FF Likes, Weekly/Monthly Membership, UID Checker & Guild Glory Bot.',
           theme_color: '#2563eb',
           background_color: '#f5f8ff',
           display: 'standalone',

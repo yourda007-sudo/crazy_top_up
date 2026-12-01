@@ -748,8 +748,8 @@
           <input type="text" id="ghRepoInput" class="inp mono" placeholder="yourda007-sudo/crazy_top_up" />
         </div>
         <div>
-          <label class="lbl">Branch</label>
-          <input type="text" id="ghBranchInput" class="inp mono" value="main" />
+          <label class="lbl">Branch (ফাঁকা রাখলে Auto main/master নেবে)</label>
+          <input type="text" id="ghBranchInput" class="inp mono" value="" placeholder="Auto (repo default branch)" />
         </div>
         <div>
           <label class="lbl">GitHub Personal Access Token (কোথাও সেভ হবে না)</label>
@@ -2270,7 +2270,7 @@
     if (ghSubmitBtn) {
       ghSubmitBtn.addEventListener('click', async function () {
         var repo = document.getElementById('ghRepoInput').value.trim();
-        var branch = document.getElementById('ghBranchInput').value.trim() || 'main';
+        var branch = document.getElementById('ghBranchInput').value.trim();
         var token = document.getElementById('ghTokenInput').value.trim();
         if (!repo) {
           ghStatusEl.className = 'msg err';

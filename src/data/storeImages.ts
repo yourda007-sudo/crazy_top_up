@@ -6,28 +6,6 @@ import ffCardMemberships from '../assets/images/ff_card_memberships_179596080177
 import ffCardSpecials from '../assets/images/ff_card_specials_1795960801622.jpg';
 import type { HeroBannerItem } from '../types/spin';
 
-const LEGACY_DELETED_FILENAMES = new Set([
-  'banner 1.jpg',
-  'banner 2.jpg',
-  'banner 3.jpg',
-  'ff likes.jpg',
-  'uid topup (bd).jpg',
-  'weeklymonthly.jpg',
-  'weekly lite.jpg',
-  'level up pass.jpg',
-  'indonesia server.jpg',
-  'uid checker.jpg',
-  'notification.jpg',
-  'wallet.jpg',
-  'andmoney.jpg',
-]);
-
-function isLegacyDeletedPath(raw?: string): boolean {
-  const s = String(raw || '').trim().toLowerCase().replace(/^\/+/, '');
-  if (!s) return true;
-  return LEGACY_DELETED_FILENAMES.has(s);
-}
-
 const UID_CHECKER_DATA_SVG =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
@@ -127,34 +105,45 @@ const CARD_IMAGE_FALLBACKS: Record<string, string> = {
   mlbb: STORE_ASSET_IMAGES.secondaryMlbb,
 };
 
-export function resolveCardImageUrl(cardId: string, configuredUrl?: string): string {
-  const raw = String(configuredUrl || '').trim();
-  if (raw && !isLegacyDeletedPath(raw)) {
-    if (
-      raw.startsWith('http://') ||
-      raw.startsWith('https://') ||
-      raw.startsWith('data:') ||
-      raw.startsWith('/')
-    ) {
-      return raw;
-    }
-    return `/${raw}`;
+function normalizeImgUrl(raw?: string): string {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (
+    s.startsWith('http://') ||
+    s.startsWith('https://') ||
+    s.startsWith('data:') ||
+    s.startsWith('/')
+  ) {
+    return s;
   }
+  return `/${s}`;
+}
+
+export function getCardFallbackImage(cardId: string): string {
   return CARD_IMAGE_FALLBACKS[cardId] || ffCardUidTopup;
+}
+
+export function getHeroFallbackImage(index = 0): string {
+  return index % 2 === 1 ? ffBannerMembership : ffBannerPromo;
+}
+
+export function getPopupFallbackImage(): string {
+  return ffBannerPromo;
+}
+
+export function resolveCardImageUrl(cardId: string, configuredUrl?: string): string {
+  const normalized = normalizeImgUrl(configuredUrl);
+  return normalized || getCardFallbackImage(cardId);
 }
 
 export function resolveHeroBannerList(configuredBanners?: HeroBannerItem[]): HeroBannerItem[] {
   const rawList = Array.isArray(configuredBanners) ? configuredBanners : [];
   const validCustom = rawList
-    .filter((b) => b && b.active !== false && String(b.imageUrl || '').trim() && !isLegacyDeletedPath(b.imageUrl))
-    .map((b) => {
-      const u = String(b.imageUrl).trim();
-      const normalized =
-        u.startsWith('http://') || u.startsWith('https://') || u.startsWith('data:') || u.startsWith('/')
-          ? u
-          : `/${u}`;
-      return { ...b, imageUrl: normalized };
-    });
+    .filter((b) => b && b.active !== false && String(b.imageUrl || '').trim())
+    .map((b) => ({
+      ...b,
+      imageUrl: normalizeImgUrl(b.imageUrl),
+    }));
 
   if (validCustom.length > 0) {
     return validCustom;
@@ -163,17 +152,6 @@ export function resolveHeroBannerList(configuredBanners?: HeroBannerItem[]): Her
 }
 
 export function resolvePopupImageUrl(configuredUrl?: string): string {
-  const raw = String(configuredUrl || '').trim();
-  if (raw && !isLegacyDeletedPath(raw)) {
-    if (
-      raw.startsWith('http://') ||
-      raw.startsWith('https://') ||
-      raw.startsWith('data:') ||
-      raw.startsWith('/')
-    ) {
-      return raw;
-    }
-    return `/${raw}`;
-  }
-  return ffBannerPromo;
+  const normalized = normalizeImgUrl(configuredUrl);
+  return normalized || ffBannerPromo;
 }

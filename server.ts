@@ -1,4 +1,8 @@
-import 'dotenv/config';
+try {
+  await import('dotenv/config');
+} catch {
+  // dotenv is optional in minimal environments
+}
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -273,75 +277,22 @@ function buildDefaultDb(): SpinStoreDatabase {
       support: { ...DEFAULT_SUPPORT_CONFIG },
       walletCashbackPercent: 3,
       flashSale: {
-        active: true,
-        title: 'Happy Hour Flash Sale · Extra 5% OFF',
-        extraPercent: 5,
-        endsAt: Date.now() + 24 * 3600000,
+        active: false,
+        title: '',
+        extraPercent: 0,
+        endsAt: null,
       },
-      promoCodes: [
-        {
-          code: 'CRAZY10',
-          discountType: 'percent',
-          value: 10,
-          minOrderBdt: 100,
-          maxDiscountBdt: 120,
-          maxUses: 100,
-          usedCount: 0,
-          active: true,
-        },
-        {
-          code: 'VIP50',
-          discountType: 'flat',
-          value: 50,
-          minOrderBdt: 250,
-          maxDiscountBdt: 50,
-          maxUses: 50,
-          usedCount: 0,
-          active: true,
-        },
-      ],
+      promoCodes: [],
       catalog: {
         games: TOPUP_GAMES.map((g) => ({ ...g })),
         packages: TOPUP_PACKAGES.map((p) => ({ ...p })),
       },
       announcement: {
-        active: true,
+        active: false,
         tagLabel: 'NOTICE',
-        text: '24/7 Instant Top-Up active via bKash, Nagad & Rocket · Upload Payment Screenshot for faster verification!',
+        text: '',
       },
-      banners: [
-        {
-          id: 'bn-1',
-          badge: 'DAILY REWARD',
-          title: 'Spin & Win up to 75% OFF + Mystery Boxes',
-          subtitle: 'Every order grants +1 Spin & +1 Golden Spin. Stack VIP discounts at checkout!',
-          ctaLabel: 'Open Spin Wheel',
-          actionType: 'spin',
-          accent: 'gold',
-          active: true,
-        },
-        {
-          id: 'bn-2',
-          badge: 'INSTANT CASHBACK',
-          title: 'Pay with Crazy Wallet & Earn Instant Cashback',
-          subtitle: 'Add money via bKash/Nagad/Rocket and enjoy 1-click checkout with zero delay.',
-          ctaLabel: 'Add Money Now',
-          actionType: 'wallet',
-          accent: 'emerald',
-          active: true,
-        },
-        {
-          id: 'bn-3',
-          badge: 'HOT PROMO',
-          title: 'Use Code CRAZY10 for Extra 10% OFF',
-          subtitle: 'Valid on orders ৳100+ across Free Fire Top-Up, Likes & Memberships!',
-          ctaLabel: 'Apply CRAZY10',
-          actionType: 'promo',
-          actionTarget: 'CRAZY10',
-          accent: 'blue',
-          active: true,
-        },
-      ],
+      banners: [],
       siteSettings: JSON.parse(JSON.stringify(DEFAULT_SITE_SETTINGS)) as SiteSettingsConfig,
       telegramBotToken: '',
       telegramChatId: '',
@@ -407,9 +358,13 @@ function loadDb(): SpinStoreDatabase {
         flashSale: cfg.flashSale ? { ...defaults.config.flashSale, ...cfg.flashSale } : defaults.config.flashSale,
         promoCodes: Array.isArray(cfg.promoCodes) ? cfg.promoCodes : defaults.config.promoCodes,
         catalog: (() => {
+          const legacyIds = new Set(['8ball', 'freefire', 'pubg', 'mlbb']);
           const cat =
             cfg.catalog && Array.isArray(cfg.catalog.games) && Array.isArray(cfg.catalog.packages)
-              ? { games: [...cfg.catalog.games], packages: [...cfg.catalog.packages] }
+              ? {
+                  games: cfg.catalog.games.filter((g) => g && !legacyIds.has(g.id)),
+                  packages: cfg.catalog.packages.filter((p) => p && !legacyIds.has(p.gameId)),
+                }
               : defaults.config.catalog;
           TOPUP_GAMES.forEach((g) => {
             if (!cat.games.some((eg) => eg && eg.id === g.id)) {
@@ -4514,12 +4469,14 @@ async function startServer() {
       return;
     }
 
-    const branch = String(body.branch || 'main').trim() || 'main';
+    const requestedBranch = String(body.branch || '').trim();
     if (
-      !/^[A-Za-z0-9._/-]+$/.test(branch) ||
-      branch.includes('..') ||
-      branch.startsWith('/') ||
-      branch.endsWith('/')
+      requestedBranch &&
+      requestedBranch.toLowerCase() !== 'auto' &&
+      (!/^[A-Za-z0-9._/-]+$/.test(requestedBranch) ||
+        requestedBranch.includes('..') ||
+        requestedBranch.startsWith('/') ||
+        requestedBranch.endsWith('/'))
     ) {
       res.status(400).json({ error: 'Invalid branch name.' });
       return;
@@ -4562,6 +4519,10 @@ async function startServer() {
       }
 
       const defaultBranch = String((repoInfo.data as { default_branch?: string })?.default_branch || 'main');
+      const branch =
+        !requestedBranch || requestedBranch.toLowerCase() === 'auto'
+          ? defaultBranch
+          : requestedBranch;
       const encodedBranch = branch.split('/').map(encodeURIComponent).join('/');
       let parentSha: string | null = null;
       let branchExists = false;
@@ -4598,7 +4559,7 @@ async function startServer() {
       }
 
       const rootDir = process.cwd();
-      const excludeDirs = new Set(['node_modules', 'dist', 'dev-dist', '.git', '.aistudio']);
+      const excludeDirs = new Set(['node_modules', 'dev-dist', '.git', '.aistudio']);
       const excludeFiles = new Set([
         '.env',
         '.env.local',
@@ -4614,7 +4575,13 @@ async function startServer() {
           const rel = path.relative(rootDir, full).replace(/\\/g, '/');
           if (entry.isDirectory()) {
             if (excludeDirs.has(entry.name)) continue;
-            if (rel === 'data' || rel === 'public/assets/aistudio') continue;
+            if (
+              rel === 'data' ||
+              rel === 'public/assets/aistudio' ||
+              rel === 'dist/assets/aistudio'
+            ) {
+              continue;
+            }
             walkProject(full);
           } else if (entry.isFile()) {
             if (
@@ -4636,6 +4603,13 @@ async function startServer() {
       }
 
       const treeEntries: { path: string; mode: '100644'; type: 'blob'; sha: string }[] = [];
+      const treePathSet = new Set<string>();
+      const pushTreeEntry = (entry: { path: string; mode: '100644'; type: 'blob'; sha: string }) => {
+        if (!entry.path || !entry.sha || treePathSet.has(entry.path)) return;
+        treePathSet.add(entry.path);
+        treeEntries.push(entry);
+      };
+
       const hasServerJs = collectedFiles.some((f) => f.relPath === 'server.js');
       if (!hasServerJs) {
         const shimRes = await ghCall('/git/blobs', 'POST', {
@@ -4643,7 +4617,7 @@ async function startServer() {
           encoding: 'base64',
         });
         if (shimRes.ok && (shimRes.data as { sha?: string })?.sha) {
-          treeEntries.push({
+          pushTreeEntry({
             path: 'server.js',
             mode: '100644',
             type: 'blob',
@@ -4651,6 +4625,7 @@ async function startServer() {
           });
         }
       }
+
       const batchSize = 6;
       for (let i = 0; i < collectedFiles.length; i += batchSize) {
         const batch = collectedFiles.slice(i, i + batchSize);
@@ -4674,7 +4649,64 @@ async function startServer() {
             };
           })
         );
-        treeEntries.push(...batchResults);
+        for (const item of batchResults) pushTreeEntry(item);
+      }
+
+      // Preserve custom storefront/banner/card images already in the user's GitHub repository
+      if (parentSha) {
+        try {
+          const existingTreeRes = await ghCall(`/git/trees/${encodeURIComponent(parentSha)}?recursive=1`, 'GET');
+          const rawTree = Array.isArray((existingTreeRes.data as { tree?: unknown[] })?.tree)
+            ? ((existingTreeRes.data as { tree: { path?: string; type?: string; sha?: string }[] }).tree)
+            : [];
+          for (const item of rawTree) {
+            if (item.type !== 'blob' || !item.path || !item.sha) continue;
+            const itemPath = String(item.path).replace(/^\/+/, '');
+            const lowerPath = itemPath.toLowerCase();
+            if (!/\.(jpg|jpeg|png|webp)$/i.test(lowerPath)) continue;
+            if (
+              lowerPath.startsWith('node_modules/') ||
+              lowerPath.startsWith('src/assets/') ||
+              lowerPath.startsWith('dist/assets/') ||
+              lowerPath.includes('assets/aistudio/')
+            ) {
+              continue;
+            }
+            const baseName = path.posix.basename(itemPath);
+            const lowerBase = baseName.toLowerCase();
+            if (
+              lowerBase.startsWith('pwa-') ||
+              lowerBase.startsWith('apple-touch-icon') ||
+              lowerBase.startsWith('crest-') ||
+              lowerBase.startsWith('guild-glory-bot')
+            ) {
+              continue;
+            }
+            if (lowerPath.startsWith('public/uploads/') || lowerPath.startsWith('uploads/')) {
+              pushTreeEntry({
+                path: `public/uploads/${baseName}`,
+                mode: '100644',
+                type: 'blob',
+                sha: item.sha,
+              });
+            } else {
+              pushTreeEntry({
+                path: `public/${baseName}`,
+                mode: '100644',
+                type: 'blob',
+                sha: item.sha,
+              });
+              pushTreeEntry({
+                path: `dist/${baseName}`,
+                mode: '100644',
+                type: 'blob',
+                sha: item.sha,
+              });
+            }
+          }
+        } catch {
+          // Non-fatal: continue pushing without legacy tree inspection
+        }
       }
 
       const treeRes = await ghCall('/git/trees', 'POST', { tree: treeEntries });

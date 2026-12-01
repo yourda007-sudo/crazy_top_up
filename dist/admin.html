@@ -1,0 +1,2357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crazy_top_up (24) — Admin Control Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Cinzel:wght@700;900&family=Hind+Siliguri:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@700;800;900&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; max-width: 100%; overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #0c1118; color: #f1f5f9; min-height: 100vh; }
+    .hdr { position: sticky; top: 0; z-index: 20; background: rgba(12, 17, 24, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid #1e293b; }
+    .hdr-in { max-width: 1220px; margin: 0 auto; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 10px; }
+    .badge { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 7px; background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.45); color: #fde047; text-transform: uppercase; letter-spacing: 0.06em; }
+    .btn { border: none; border-radius: 9px; padding: 8px 13px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; transition: 0.15s ease; }
+    .btn-gold { background: linear-gradient(90deg, #fbbf24, #eab308); color: #090d14; }
+    .btn-emerald { background: #10b981; color: #052e16; }
+    .btn-red { background: #ef4444; color: #fff; }
+    .btn-slate { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .wrap { width: 100%; max-width: 1220px; margin: 0 auto; padding: 24px 18px 60px; overflow-x: clip; }
+    .login-box { max-width: 400px; margin: 70px auto; background: #121923; border: 1px solid #1e293b; border-radius: 16px; padding: 28px; text-align: center; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55); }
+    .login-box h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; margin: 0 0 6px; }
+    .inp, select.inp { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid #334155; background: #0b1017; color: #fff; font-size: 12.5px; outline: none; }
+    .inp:focus { border-color: #38bdf8; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-card { background: #121923; border: 1px solid #1e293b; border-radius: 14px; padding: 15px; min-width: 0; }
+    .stat-lbl { font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-val { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 800; color: #fcd34d; margin-top: 5px; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; max-width: 100%; }
+    @media (min-width: 960px) { .grid-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+    .card { background: #121923; border: 1px solid #1e293b; border-radius: 16px; padding: 18px; min-width: 0; max-width: 100%; }
+    .card-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid #1e293b; padding-bottom: 10px; flex-wrap: wrap; }
+    .card-hd h2 { margin: 0; font-size: 15.5px; font-weight: 800; color: #fff; }
+    .w-row { display: grid; grid-template-columns: 1fr 82px 60px; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(30, 41, 59, 0.65); font-size: 12px; }
+    .w-row:last-child { border-bottom: none; }
+    .pct { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #34d399; text-align: right; font-weight: 700; }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .lbl { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid #1e293b; vertical-align: middle; }
+    th { color: #94a3b8; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .msg { margin-top: 8px; font-size: 12px; font-weight: 700; color: #34d399; }
+    .err { color: #f87171; }
+    .tbl-wrap { overflow-x: auto; max-height: 360px; }
+    .btn-sky { background: #0ea5e9; color: #05202e; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px); z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal-box { width: 100%; max-width: 480px; background: #121923; border: 1px solid #334155; border-radius: 16px; padding: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); }
+    .trn-card { background: #0b1017; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .chat-log { max-height: 240px; overflow-y: auto; background: #0b1017; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+    .chat-msg { padding: 7px 10px; border-radius: 9px; font-size: 12px; max-width: 86%; }
+    .chat-msg.user { align-self: flex-start; background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.35); color: #fef3c7; }
+    .chat-msg.admin { align-self: flex-end; background: rgba(14, 165, 233, 0.16); border: 1px solid rgba(14, 165, 233, 0.4); color: #e0f2fe; }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div class="hdr-in">
+      <div class="brand">
+        <span>Crazy_top_up (24)</span>
+        <span class="badge">Admin Panel</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <a id="downloadZipBtn" href="/api/download-zip" download="crazy-topup-spin.zip" class="btn btn-sky">⬇ Download GitHub Zip</a>
+        <button type="button" id="githubPushOpenBtn" class="btn btn-emerald" style="display:none;">🚀 Push to GitHub</button>
+        <a href="/" class="btn btn-slate">← Back to Store</a>
+        <button type="button" id="refreshBtn" class="btn btn-slate" style="display:none;">↻ Refresh</button>
+        <button type="button" id="saveAllBtn" class="btn btn-gold" style="display:none;">Save All Settings</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="loginView" class="login-box">
+      <h1>Admin Control Access</h1>
+      <p style="font-size:12.5px;color:#94a3b8;margin:0 0 18px;">
+        Enter your admin passkey to control Orders TrxID, Wallet Approvals, Promo Codes, Flash Sales, Wheel %, and Telegram alerts.
+      </p>
+      <input type="password" id="passkeyInput" class="inp" placeholder="Admin Passkey (e.g. crazy24admin)" />
+      <button type="button" id="loginBtn" class="btn btn-gold" style="width:100%;justify-content:center;margin-top:12px;">
+        Unlock Admin Panel
+      </button>
+      <div id="loginErr" class="msg err"></div>
+    </div>
+
+    <div id="dashView" style="display:none;">
+      <div class="stats" id="statsGrid"></div>
+      <div id="saveBanner" class="msg" style="margin-bottom:14px;"></div>
+
+      <div class="grid grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="card-hd">
+            <h2>Orders &amp; TrxID Verification</h2>
+            <span style="font-size:11px;color:#94a3b8;">Change status live</span>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr><th>Order / User</th><th>Game &amp; UID</th><th>Pay &amp; TrxID</th><th>Total</th><th>Status</th></tr>
+              </thead>
+              <tbody id="ordersLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2>Wallet Add-Money Approvals</h2>
+            <span style="font-size:11px;color:#94a3b8;">Verify TrxID before approve</span>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr><th>User</th><th>Amount / Method</th><th>Sender &amp; TrxID</th><th>Action</th></tr>
+              </thead>
+              <tbody id="walletDepositsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="card-hd"><h2>Payment Numbers, Support &amp; Wallet Cashback</h2></div>
+          <div class="field-grid">
+            <div><label class="lbl">bKash Personal</label><input type="text" id="payBkash" class="inp mono" /></div>
+            <div><label class="lbl">Nagad Personal</label><input type="text" id="payNagad" class="inp mono" /></div>
+            <div><label class="lbl">Rocket Personal</label><input type="text" id="payRocket" class="inp mono" /></div>
+            <div><label class="lbl">Wallet Cashback %</label><input type="number" min="0" max="25" id="walletCashback" class="inp mono" /></div>
+            <div><label class="lbl">WhatsApp Number</label><input type="text" id="supWhatsapp" class="inp mono" /></div>
+            <div><label class="lbl">Telegram Support URL</label><input type="text" id="supTelegram" class="inp" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><h2>Flash Sale &amp; Promo Codes</h2></div>
+          <div class="field-grid" style="margin-bottom:12px;">
+            <div>
+              <label class="lbl">Flash Sale Status</label>
+              <select id="flashActive" class="inp">
+                <option value="1">Active (Live)</option>
+                <option value="0">Off</option>
+              </select>
+            </div>
+            <div><label class="lbl">Flash Sale Title</label><input type="text" id="flashTitle" class="inp" /></div>
+            <div><label class="lbl">Extra OFF %</label><input type="number" min="0" max="50" id="flashPercent" class="inp mono" /></div>
+          </div>
+          <div style="border-top:1px solid #1e293b;padding-top:10px;">
+            <div style="display:grid;grid-template-columns:1fr 90px 70px 80px auto;gap:6px;align-items:center;">
+              <input type="text" id="newPromoCode" class="inp mono" placeholder="CODE" />
+              <select id="newPromoType" class="inp"><option value="percent">% OFF</option><option value="flat">৳ OFF</option></select>
+              <input type="number" id="newPromoVal" class="inp mono" value="15" />
+              <input type="number" id="newPromoMin" class="inp mono" value="100" title="Min order" />
+              <button type="button" id="addPromoBtn" class="btn btn-emerald">+ Add</button>
+            </div>
+            <div id="promoList" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-hd">
+          <h2>Dynamic Catalog · Live Pricing &amp; Stock Control</h2>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" id="toggleNewGameBtn" class="btn btn-slate">+ New Game</button>
+            <button type="button" id="saveCatalogBtn" class="btn btn-emerald">Save Catalog</button>
+          </div>
+        </div>
+        <div id="newGameForm" style="display:none;margin-bottom:12px;padding:10px;border-radius:10px;background:#0b1017;border:1px solid #334155;">
+          <div class="field-grid">
+            <div><label class="lbl">Game ID (slug)</label><input type="text" id="ngId" class="inp mono" placeholder="valorant" /></div>
+            <div><label class="lbl">Game Name</label><input type="text" id="ngName" class="inp" placeholder="Valorant" /></div>
+            <div><label class="lbl">Publisher</label><input type="text" id="ngPub" class="inp" placeholder="Riot Games" /></div>
+            <div><label class="lbl">Currency Name</label><input type="text" id="ngCurr" class="inp" placeholder="VP" /></div>
+            <div><label class="lbl">UID Label</label><input type="text" id="ngUidLbl" class="inp" placeholder="Riot ID#Tag" /></div>
+            <div style="display:flex;align-items:flex-end;"><button type="button" id="addGameSubmitBtn" class="btn btn-gold" style="width:100%;justify-content:center;">Create Game</button></div>
+          </div>
+        </div>
+        <div id="catalogGameTabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
+        <div id="catalogGameMeta" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:10px;border-radius:10px;background:#0b1017;border:1px solid #1e293b;"></div>
+        <div class="tbl-wrap" style="max-height:none;">
+          <table>
+            <thead>
+              <tr><th>Package Label</th><th>Bonus Text</th><th>Price (৳)</th><th>Popular</th><th>Stock</th><th>Del</th></tr>
+            </thead>
+            <tbody id="catalogPkgsBody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;display:grid;grid-template-columns:1.2fr 1.2fr 0.7fr auto;gap:8px;align-items:center;">
+          <input type="text" id="npAmount" class="inp" placeholder="New Package (e.g. 520 Diamonds)" />
+          <input type="text" id="npBonus" class="inp" placeholder="Bonus (e.g. +50 Bonus)" />
+          <input type="number" id="npPrice" class="inp mono" placeholder="Price ৳" value="390" />
+          <button type="button" id="addPkgBtn" class="btn btn-gold">+ Add Package</button>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="card-hd"><h2>Regular Wheel Probability Weights</h2></div>
+          <div id="regWeightsList"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h2>Golden Wheel Probability Weights</h2></div>
+          <div id="goldWeightsList"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="card-hd"><h2>Offer Expiry &amp; Min Order Rules</h2></div>
+          <div class="field-grid">
+            <div><label class="lbl">Offer Expiry (Hours)</label><input type="number" min="1" max="720" id="ruleExpiryHours" class="inp mono" /></div>
+            <div><label class="lbl">Min Order Amount (৳)</label><input type="number" min="0" id="ruleMinOrder" class="inp mono" /></div>
+            <div><label class="lbl">Max Discount Cap (৳)</label><input type="number" min="0" id="ruleMaxDiscount" class="inp mono" /></div>
+            <div><label class="lbl">Big % Threshold</label><input type="number" min="5" max="100" id="ruleBigPercent" class="inp mono" /></div>
+            <div><label class="lbl">Big Flat Threshold (৳)</label><input type="number" min="10" id="ruleBigFlat" class="inp mono" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2>Telegram Order &amp; Wallet Alerts</h2>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="tgWebhookBtn" class="btn btn-sky" style="padding:6px 11px;font-size:11.5px;">📲 Enable 1-Tap Buttons</button>
+              <button type="button" id="tgTestBtn" class="btn btn-emerald" style="padding:6px 11px;font-size:11.5px;">Send Test</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div><label class="lbl">Telegram Bot Token</label><input type="text" id="tgToken" class="inp mono" placeholder="123456789:ABCdef..." /></div>
+            <div><label class="lbl">Telegram Chat / Group ID</label><input type="text" id="tgChatId" class="inp mono" placeholder="582910384 or -100..." /></div>
+            <div id="tgStatus" class="msg"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="uddoktapayCard" style="margin-bottom:18px;border-color:#065f46;">
+        <div class="card-hd">
+          <h2>⚡ UddoktaPay Auto Payment Gateway (1-Sec Verify)</h2>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span id="udpStatusBadge" style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:8px;background:#1e293b;color:#94a3b8;">Not Configured</span>
+            <button type="button" id="udpTestBtn" class="btn btn-emerald" style="padding:6px 11px;font-size:11.5px;">⚡ Test UddoktaPay Connection</button>
+            <button type="button" id="udpSaveBtn" class="btn btn-gold" style="padding:6px 11px;font-size:11.5px;">💾 Save Gateway</button>
+          </div>
+        </div>
+        <div class="grid grid-2" style="margin-bottom:10px;">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label class="lbl">Gateway Status</label>
+              <select id="udpEnabled" class="inp">
+                <option value="1">Enabled (Auto-Verify Checkout Active)</option>
+                <option value="0">Disabled (Hidden at Checkout)</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl">UddoktaPay Panel Base URL (HTTPS)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="url" id="udpBaseUrl" class="inp mono" placeholder="https://sandbox.uddoktapay.com" />
+                <button type="button" id="udpSandboxBtn" class="btn btn-slate" style="white-space:nowrap;">Use Sandbox URL</button>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label class="lbl">UddoktaPay API Key (RT-UDDOKTAPAY-API-KEY)</label>
+              <input type="password" id="udpApiKey" class="inp mono" placeholder="Paste API key from UddoktaPay Panel → API Settings" autocomplete="new-password" />
+              <div id="udpKeyHint" style="font-size:11px;color:#94a3b8;margin-top:4px;">Stored encrypted/server-side only. Never exposed to browser clients.</div>
+            </div>
+            <div>
+              <label class="lbl">IPN Webhook URL (Paste in UddoktaPay Panel if needed)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="udpWebhookUrl" class="inp mono" readonly />
+                <button type="button" id="copyUdpWebhookBtn" class="btn btn-slate">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="udpTestMsg" class="msg"></div>
+      </div>
+
+      <div class="card" id="ucbotCard" style="margin-bottom:18px;border-color:#9a3412;">
+        <div class="card-hd">
+          <h2>🤖 FF Auto Order Bot (24/7 Queue · UcBot · Discord/Telegram)</h2>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span id="ucbStatusBadge" style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:8px;background:#1e293b;color:#94a3b8;">Not Configured</span>
+            <button type="button" id="ucbRunQueueBtn" class="btn btn-emerald" style="padding:6px 11px;font-size:11.5px;">⚡ Run Auto Queue</button>
+            <button type="button" id="ucbCreditsBtn" class="btn btn-sky" style="padding:6px 11px;font-size:11.5px;">💳 Check Credits</button>
+            <button type="button" id="ucbSaveBtn" class="btn btn-gold" style="padding:6px 11px;font-size:11.5px;">💾 Save Auto-Bot</button>
+          </div>
+        </div>
+        <div class="grid grid-2" style="margin-bottom:12px;">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label class="lbl">Auto-Delivery Engine</label>
+              <select id="ucbEnabled" class="inp">
+                <option value="0">Disabled (Manual Processing)</option>
+                <option value="1">Enabled (Auto-Deliver Paid BD Orders)</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl">UcBot UUID API Token</label>
+              <input type="password" id="ucbToken" class="inp mono" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="new-password" />
+              <div id="ucbTokenHint" style="font-size:11px;color:#94a3b8;margin-top:4px;">Stored server-side only. Used for https://ffapi.ucbot.net/topup-sync</div>
+            </div>
+            <div>
+              <label class="lbl">Shell Server Region (For Memberships / Level Up / Evo)</label>
+              <select id="ucbShellCode" class="inp">
+                <option value="shell">MY Shell (code: "shell" — BD Server)</option>
+                <option value="sgshell">SG Shell (code: "sgshell" — BD Server)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label class="lbl">Garena Shell Username (Optional — Only if using Shell rules)</label>
+              <input type="text" id="ucbShellUser" class="inp mono" placeholder="Garena MY/SG username" autocomplete="off" />
+            </div>
+            <div>
+              <label class="lbl">Garena Shell Password</label>
+              <input type="password" id="ucbShellPass" class="inp mono" placeholder="Leave blank to keep existing password" autocomplete="new-password" />
+              <div id="ucbPassHint" style="font-size:11px;color:#94a3b8;margin-top:3px;">Not set</div>
+            </div>
+            <div>
+              <label class="lbl">Garena 2FA Autocode Secret</label>
+              <input type="password" id="ucbShellAuth" class="inp mono" placeholder="Leave blank to keep existing autocode" autocomplete="new-password" />
+              <div id="ucbAuthHint" style="font-size:11px;color:#94a3b8;margin-top:3px;">Not set</div>
+            </div>
+            <div>
+              <label class="lbl">Discord Bot Webhook URL (Optional Live Alerts)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="password" id="ucbDiscordWebhook" class="inp mono" placeholder="https://discord.com/api/webhooks/..." autocomplete="new-password" />
+                <button type="button" id="ucbDiscordTestBtn" class="btn btn-slate" style="white-space:nowrap;">Test Discord</button>
+              </div>
+              <div id="ucbDiscordHint" style="font-size:11px;color:#94a3b8;margin-top:3px;">Leave blank to keep existing Discord webhook</div>
+            </div>
+          </div>
+        </div>
+        <div id="ucbStatusMsg" class="msg" style="margin-bottom:10px;"></div>
+
+        <div class="grid grid-2" style="gap:14px;margin-top:8px;">
+          <div style="background:rgba(15,23,42,0.7);border:1px solid #1e293b;border-radius:12px;padding:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+              <div style="font-size:12.5px;font-weight:800;color:#fbbf24;">📦 Package Auto-Delivery Rules</div>
+              <button type="button" id="ucbAutoMapBtn" class="btn btn-slate" style="padding:4px 9px;font-size:11px;">🤖 Auto-Map FF Rules</button>
+            </div>
+            <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Map each package to Manual, UniPin Code Stock (1–5 codes/order), or Shell (LITE, 3D, 7D, 30D, lvl6–lvl30).</div>
+            <div id="ucbRulesList" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+
+          <div style="background:rgba(15,23,42,0.7);border:1px solid #1e293b;border-radius:12px;padding:12px;">
+            <div style="font-size:12.5px;font-weight:800;color:#34d399;margin-bottom:8px;">🎟️ UniPin Voucher Code Vault (BDMB / UPBD)</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+              <div>
+                <label class="lbl">Select Package for Stock</label>
+                <select id="ucbVaultPkg" class="inp"></select>
+              </div>
+              <div>
+                <label class="lbl">Paste UniPin Codes (1 per line — Stored Masked)</label>
+                <textarea id="ucbVaultCodes" class="inp mono" rows="3" placeholder="BDMB-T-S-XXXXXXXX&#10;UPBD-Q-S-XXXXXXXX"></textarea>
+              </div>
+              <button type="button" id="ucbVaultAddBtn" class="btn btn-emerald" style="align-self:flex-start;">➕ Add Codes to Vault</button>
+              <div id="ucbVaultMsg" class="msg"></div>
+            </div>
+            <div class="tbl-wrap" style="max-height:175px;">
+              <table>
+                <thead><tr><th>Package</th><th>Code (Masked)</th><th>Status</th><th>Del</th></tr></thead>
+                <tbody id="ucbVaultBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-hd">
+          <h2>Auto-SMS TrxID Webhook (Android Sync)</h2>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span id="smsEnvNote" style="font-size:11px;color:#94a3b8;">Instant bKash / Nagad / Rocket / Upay Auto-Verify</span>
+            <button type="button" id="smsTestBtn" class="btn btn-emerald" style="padding:6px 11px;font-size:11.5px;">Simulate SMS</button>
+          </div>
+        </div>
+        <div class="grid grid-2" style="margin-bottom:14px;">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label class="lbl">Webhook Endpoint URL (POST JSON)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="smsWebhookUrl" class="inp mono" readonly />
+                <button type="button" id="copySmsUrlBtn" class="btn btn-slate">Copy</button>
+              </div>
+            </div>
+            <div>
+              <label class="lbl">Webhook Secret Key (x-webhook-key / secret)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="smsWebhookSecret" class="inp mono" placeholder="Min 8 characters" />
+                <button type="button" id="genSmsSecretBtn" class="btn btn-slate">Regenerate</button>
+                <button type="button" id="copySmsSecretBtn" class="btn btn-slate">Copy</button>
+              </div>
+            </div>
+            <div style="background:#0b1017;border:1px solid #1e293b;border-radius:10px;padding:10px;font-size:11.5px;color:#cbd5e1;line-height:1.55;">
+              <div style="font-weight:800;color:#fcd34d;margin-bottom:4px;">Android App Setup (SMS Forwarder / MacroDroid):</div>
+              <div>1. Filter incoming SMS from <b>bKash</b>, <b>Nagad</b>, <b>16216</b> (Rocket), or <b>Upay</b>.</div>
+              <div>2. Set HTTP Method: <b>POST</b> to the Webhook URL above (Content-Type: <span class="mono">application/json</span>).</div>
+              <div>3. JSON Body: <code id="smsJsonSample" class="mono" style="color:#7dd3fc;">{"secret":"...","sender":"{from}","text":"{body}"}</code></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label class="lbl">Test Simulator — Sender ID</label>
+              <input type="text" id="smsTestSender" class="inp mono" value="bKash" />
+            </div>
+            <div>
+              <label class="lbl">Test Simulator — Sample MFS SMS Text</label>
+              <textarea id="smsTestBody" class="inp mono" rows="3" placeholder="You have received Tk 100.00 from 01711000024. TrxID DEMO9281A">You have received Tk 100.00 from 01711000024. Fee Tk 0.00. Balance Tk 1500.00. TrxID DEMO9281A at 20/11/2026</textarea>
+            </div>
+            <div id="smsStatus" class="msg"></div>
+          </div>
+        </div>
+
+        <div class="tbl-wrap" style="max-height:260px;">
+          <table>
+            <thead>
+              <tr><th>Provider</th><th>Amount</th><th>TrxID</th><th>Sender</th><th>Status</th><th>Time</th></tr>
+            </thead>
+            <tbody id="smsPaymentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="siteSettingsCard" style="margin-bottom:18px;border-color:#1e3a5f;">
+        <div class="card-hd">
+          <h2>🎨 Site Branding, Hero Banners, Popup, Links &amp; App Download</h2>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span id="siteSettingsStatus" class="msg" style="margin:0;"></span>
+            <button type="button" id="saveSiteSettingsBtn" class="btn btn-gold">💾 Save Site Branding &amp; Links</button>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:14px;">
+          <div style="background:#0b1017;border:1px solid #1e293b;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;">
+            <div style="font-size:12.5px;font-weight:800;color:#fcd34d;">1. Website Name &amp; Main Logo</div>
+            <div>
+              <label class="lbl">Website Name</label>
+              <input type="text" id="ssSiteName" class="inp" placeholder="Crazy_Top_Up (24)" />
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <img id="ssLogoPreview" src="Main logo.jpg" alt="Logo preview" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:1px solid #334155;background:#121923;flex-shrink:0;" onerror="this.style.opacity='0.3'" />
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;">
+                <label class="lbl" style="margin:0;">Logo URL or Upload from Gallery</label>
+                <div style="display:flex;gap:6px;">
+                  <input type="text" id="ssLogoUrl" class="inp mono" placeholder="Main logo.jpg or https://..." />
+                  <label class="btn btn-sky" style="white-space:nowrap;cursor:pointer;">
+                    📷 Upload
+                    <input type="file" id="ssLogoFile" accept="image/*" style="display:none;" />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div>
+                <label class="lbl">Website Font Style</label>
+                <select id="ssFontStyle" class="inp">
+                  <option value="default">Modern Gaming (Default)</option>
+                  <option value="esports">Esports Bold (Barlow Condensed)</option>
+                  <option value="royal">Royal Serif (Cinzel)</option>
+                  <option value="bangla">Bangla Stylish (Hind Siliguri)</option>
+                  <option value="neon">Cyber Tech (Orbitron)</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl">SVG Title Style (HD Vector Logo Text)</label>
+                <select id="ssSvgTitleStyle" class="inp">
+                  <option value="none">Normal Text (No SVG Box)</option>
+                  <option value="gold_svg">3D Golden SVG (Gradient + Stroke)</option>
+                  <option value="neon_svg">Cyber Neon Blue SVG</option>
+                  <option value="fire_svg">Crimson Fire SVG</option>
+                </select>
+              </div>
+            </div>
+            <div style="background:#121923;border:1px solid #334155;border-radius:10px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;">
+              <span style="font-size:10.5px;color:#94a3b8;font-weight:700;white-space:nowrap;">Live Preview:</span>
+              <div id="ssTitlePreview" style="flex:1;display:flex;align-items:center;overflow:hidden;"></div>
+            </div>
+
+            <div style="border-top:1px solid #1e293b;padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:12.5px;font-weight:800;color:#fcd34d;">🎨 Website Theme Color (সব ধরনের কালার)</span>
+                <button type="button" id="ssResetGoldBtn" class="btn btn-slate" style="padding:3px 9px;font-size:10.5px;">↺ Golden Default</button>
+              </div>
+              <div id="ssThemePresets" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;"></div>
+              <div class="field-grid" style="margin-top:2px;">
+                <div>
+                  <label class="lbl">Primary Color (যেকোনো কালার)</label>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="color" id="ssThemeColorPicker" value="#d97706" style="width:40px;height:36px;border:1px solid #334155;border-radius:8px;background:#121923;padding:2px;cursor:pointer;flex-shrink:0;" />
+                    <input type="text" id="ssThemeColor" class="inp mono" value="#d97706" placeholder="#d97706" maxlength="7" />
+                  </div>
+                </div>
+                <div>
+                  <label class="lbl">Accent / Gradient Glow Color</label>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="color" id="ssThemeAccentPicker" value="#f59e0b" style="width:40px;height:36px;border:1px solid #334155;border-radius:8px;background:#121923;padding:2px;cursor:pointer;flex-shrink:0;" />
+                    <input type="text" id="ssThemeAccent" class="inp mono" value="#f59e0b" placeholder="#f59e0b" maxlength="7" />
+                  </div>
+                </div>
+              </div>
+              <div id="ssThemeLivePreview" style="background:#fffdf5;border:1px solid #fde68a;border-radius:10px;padding:8px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:11px;font-weight:700;color:#475569;">Live Storefront Preview:</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span id="ssPrevWallet" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;">💳 0৳</span>
+                  <span id="ssPrevBtn" style="display:inline-flex;align-items:center;padding:5px 12px;border-radius:8px;font-size:11.5px;font-weight:800;color:#fff;">Top-Up Now</span>
+                  <span id="ssPrevBadge" style="display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:800;">⚡ Instant</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="border-top:1px solid #1e293b;padding-top:10px;font-size:12.5px;font-weight:800;color:#fcd34d;">2. Welcome Popup Notification</div>
+            <div class="field-grid">
+              <div>
+                <label class="lbl">Popup Status</label>
+                <select id="ssPopupActive" class="inp">
+                  <option value="1">Active (Show on Visit)</option>
+                  <option value="0">Hidden (Off)</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl">Popup Image URL or Upload</label>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <img id="ssPopupPreview" src="Notification.jpg" alt="Popup preview" style="width:36px;height:36px;border-radius:8px;object-fit:cover;border:1px solid #334155;flex-shrink:0;" onerror="this.style.opacity='0.3'" />
+                  <input type="text" id="ssPopupImg" class="inp mono" placeholder="Notification.jpg or https://..." />
+                  <label class="btn btn-sky" style="white-space:nowrap;cursor:pointer;padding:7px 9px;">
+                    📷
+                    <input type="file" id="ssPopupFile" accept="image/*" style="display:none;" />
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="lbl">Popup Message Text (supports multiple lines)</label>
+              <textarea id="ssPopupText" class="inp" rows="3" placeholder="Write welcome popup message..."></textarea>
+            </div>
+          </div>
+
+          <div style="background:#0b1017;border:1px solid #1e293b;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;">
+            <div style="font-size:12.5px;font-weight:800;color:#7dd3fc;">3. Telegram, Group, YouTube &amp; HelpLine Links</div>
+            <div class="field-grid">
+              <div><label class="lbl">Telegram Channel / Join Telegram URL</label><input type="text" id="ssTgChannel" class="inp" placeholder="https://t.me/your_channel" /></div>
+              <div><label class="lbl">Join Group URL</label><input type="text" id="ssTgGroup" class="inp" placeholder="https://t.me/your_group" /></div>
+              <div><label class="lbl">YouTube Channel URL</label><input type="text" id="ssYtChannel" class="inp" placeholder="https://youtube.com/@yourchannel" /></div>
+              <div><label class="lbl">Telegram HelpLine Title</label><input type="text" id="ssHelpTitle" class="inp" placeholder="Telegram HelpLine" /></div>
+              <div style="grid-column:span 2 / span 2;"><label class="lbl">HelpLine Active Hours</label><input type="text" id="ssHelpHours" class="inp" placeholder="সকাল ৮টা থেকে রাত ১২টা" /></div>
+            </div>
+
+            <div style="border-top:1px solid #1e293b;padding-top:10px;font-size:12.5px;font-weight:800;color:#34d399;">4. Download Our Mobile App Action</div>
+            <div class="field-grid">
+              <div>
+                <label class="lbl">App Button Behavior</label>
+                <select id="ssAppMode" class="inp">
+                  <option value="auto">Auto Install App (PWA / Direct Download)</option>
+                  <option value="play_store">Open Google Play Store Link</option>
+                  <option value="direct_apk">Direct APK File Download</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl">Button Label</label>
+                <input type="text" id="ssAppLabel" class="inp" placeholder="Google Play" />
+              </div>
+              <div style="grid-column:span 2 / span 2;">
+                <label class="lbl">Play Store Link or Direct APK URL (used when Play Store / APK selected or fallback)</label>
+                <input type="text" id="ssAppUrl" class="inp mono" placeholder="https://play.google.com/store/apps/details?id=... or https://.../app.apk" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:14px;">
+          <div style="background:#0b1017;border:1px solid #1e293b;border-radius:12px;padding:12px;">
+            <div style="font-size:12.5px;font-weight:800;color:#fcd34d;margin-bottom:8px;">5. Footer Notice &amp; Special Alert Box</div>
+            <div class="field-grid">
+              <div><label class="lbl">Notice Title</label><input type="text" id="ssNoticeTitle" class="inp" placeholder="নোটিশ:" /></div>
+              <div><label class="lbl">Alert Title</label><input type="text" id="ssAlertTitle" class="inp" placeholder="বিশেষ সতর্কতা:" /></div>
+              <div style="grid-column:span 2 / span 2;"><label class="lbl">Notice Message</label><textarea id="ssNoticeText" class="inp" rows="2"></textarea></div>
+              <div style="grid-column:span 2 / span 2;"><label class="lbl">Special Alert Message</label><textarea id="ssAlertText" class="inp" rows="2"></textarea></div>
+            </div>
+          </div>
+
+          <div style="background:#0b1017;border:1px solid #1e293b;border-radius:12px;padding:12px;">
+            <div style="font-size:12.5px;font-weight:800;color:#fcd34d;margin-bottom:8px;">6. Homepage Main Hero Slider Banners</div>
+            <div id="heroBannersAdminList" style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;max-height:220px;overflow-y:auto;"></div>
+            <div style="border-top:1px solid #1e293b;padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;gap:6px;align-items:center;">
+                <img id="hbNewPreview" src="" alt="" style="width:56px;height:32px;border-radius:6px;object-fit:cover;border:1px solid #334155;display:none;" />
+                <input type="text" id="hbNewImg" class="inp mono" placeholder="Banner Image URL or Upload..." />
+                <label class="btn btn-sky" style="white-space:nowrap;cursor:pointer;">
+                  📷 Upload
+                  <input type="file" id="hbNewFile" accept="image/*" style="display:none;" />
+                </label>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="text" id="hbNewLink" class="inp" placeholder="Optional Click URL (e.g. https://t.me/... or #uid-topup)" />
+                <button type="button" id="addHeroBannerBtn" class="btn btn-gold" style="white-space:nowrap;">+ Add Banner</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#0b1017;border:1px solid #1e293b;border-radius:12px;padding:12px;">
+          <div style="font-size:12.5px;font-weight:800;color:#7dd3fc;margin-bottom:8px;">7. Homepage Top-Up Game Cards (Image &amp; Title)</div>
+          <div id="productCardsAdminList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-hd">
+          <h2>📢 Live Notice Bar &amp; Auto-Slider Banners</h2>
+          <button type="button" id="saveNoticeBannersBtn" class="btn btn-emerald">Save Notice &amp; Banners</button>
+        </div>
+        <div class="field-grid" style="margin-bottom:14px;">
+          <div>
+            <label class="lbl">Notice Bar Status</label>
+            <select id="noticeActive" class="inp">
+              <option value="1">Active (Visible)</option>
+              <option value="0">Hidden</option>
+            </select>
+          </div>
+          <div><label class="lbl">Notice Tag</label><input type="text" id="noticeTag" class="inp" placeholder="NOTICE" /></div>
+          <div style="grid-column:span 2 / span 2;"><label class="lbl">Live Announcement Text</label><input type="text" id="noticeText" class="inp" placeholder="Write store announcement..." /></div>
+        </div>
+
+        <div style="border-top:1px solid #1e293b;padding-top:12px;">
+          <div style="font-size:12px;font-weight:800;color:#fff;margin-bottom:8px;">Promo Slider Banners</div>
+          <div id="bannersAdminList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+          <div style="background:#0b1017;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+            <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">+ Add New Banner Slide</div>
+            <div class="field-grid" style="margin-bottom:8px;">
+              <div><label class="lbl">Badge</label><input type="text" id="bnNewBadge" class="inp" placeholder="MEGA OFFER" /></div>
+              <div><label class="lbl">Title</label><input type="text" id="bnNewTitle" class="inp" placeholder="Weekend Bonus Deals" /></div>
+              <div><label class="lbl">Subtitle</label><input type="text" id="bnNewSub" class="inp" placeholder="Short description..." /></div>
+              <div><label class="lbl">Button Label</label><input type="text" id="bnNewCta" class="inp" placeholder="Claim Now" /></div>
+              <div>
+                <label class="lbl">Action Type</label>
+                <select id="bnNewAction" class="inp">
+                  <option value="spin">Open Spin Wheel</option>
+                  <option value="wallet">Open Wallet</option>
+                  <option value="game">Jump to Game</option>
+                  <option value="promo">Apply Promo Code</option>
+                </select>
+              </div>
+              <div><label class="lbl">Target (Game ID / Code)</label><input type="text" id="bnNewTarget" class="inp mono" placeholder="free-fire or CRAZY10" /></div>
+              <div>
+                <label class="lbl">Color Accent</label>
+                <select id="bnNewAccent" class="inp">
+                  <option value="gold">Cyber Gold</option>
+                  <option value="blue">Neon Blue</option>
+                  <option value="emerald">Emerald</option>
+                  <option value="rose">Crimson Rose</option>
+                </select>
+              </div>
+              <div style="display:flex;align-items:flex-end;">
+                <button type="button" id="addBannerBtn" class="btn btn-gold" style="width:100%;justify-content:center;">+ Add Slide</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="card-hd"><h2>Recent Spins &amp; Coupon Winners</h2></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>User</th><th>Reward</th><th>Code</th><th>Time</th></tr></thead>
+              <tbody id="spinsLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h2>Users, VIP Tiers, Wallet &amp; Referrals</h2></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>User</th><th>VIP / Spend</th><th>Wallet</th><th>Streak</th><th>Ref / Ord</th></tr></thead>
+              <tbody id="usersLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>🛡️ Security &amp; Admin Activity Log</h2>
+          <span style="font-size:11px;color:#94a3b8;">Tracks duplicate TrxID blocks, logins &amp; status updates</span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Action</th><th>Details</th><th>Actor</th><th>Time</th></tr></thead>
+            <tbody id="activityLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="proofModal" class="modal-bg">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <b style="font-size:14px;color:#fff;">📸 Payment Screenshot Proof</b>
+        <button type="button" class="btn btn-slate" onclick="closeProofModal()">Close</button>
+      </div>
+      <div id="proofMeta" style="font-size:11.5px;color:#94a3b8;margin-bottom:10px;"></div>
+      <div style="text-align:center;background:#0b1017;border:1px solid #1e293b;border-radius:10px;padding:8px;">
+        <img id="proofImg" src="" alt="Payment Screenshot" style="max-width:100%;max-height:65vh;border-radius:8px;" />
+      </div>
+    </div>
+  </div>
+
+  <div id="chatModal" class="modal-bg">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <b id="chatTitle" style="font-size:14px;color:#fff;">💬 Order Support Chat</b>
+        <button type="button" class="btn btn-slate" onclick="closeChatModal()">Close</button>
+      </div>
+      <div id="chatMeta" style="font-size:11.5px;color:#94a3b8;"></div>
+      <div id="chatMessages" class="chat-log"></div>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="chatReplyInput" class="inp" placeholder="Write a reply to the customer..." />
+        <button type="button" id="chatSendBtn" class="btn btn-sky">Send</button>
+      </div>
+      <div id="chatErr" class="msg err"></div>
+    </div>
+  </div>
+
+  <div id="githubPushModal" class="modal-bg">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <b style="font-size:15px;color:#fff;">🚀 1-Click Push to GitHub</b>
+        <button type="button" class="btn btn-slate" onclick="closeGithubPushModal()">Close</button>
+      </div>
+      <p style="font-size:12px;color:#94a3b8;margin:0 0 12px;line-height:1.5;">
+        এখান থেকে আপনার পুরো প্রজেক্ট সঠিক <b style="color:#fff;">src/</b> ও <b style="color:#fff;">public/</b> ফোল্ডারসহ সরাসরি GitHub-এ আপলোড হয়ে যাবে।
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <label class="lbl">GitHub Repository (username/repo অথবা লিংক)</label>
+          <input type="text" id="ghRepoInput" class="inp mono" placeholder="yourda007-sudo/crazy_top_up" />
+        </div>
+        <div>
+          <label class="lbl">Branch (ফাঁকা রাখলে Auto main/master নেবে)</label>
+          <input type="text" id="ghBranchInput" class="inp mono" value="" placeholder="Auto (repo default branch)" />
+        </div>
+        <div>
+          <label class="lbl">GitHub Personal Access Token (কোথাও সেভ হবে না)</label>
+          <input type="password" id="ghTokenInput" class="inp mono" placeholder="ghp_... অথবা github_pat_..." autocomplete="new-password" />
+          <div style="font-size:11px;color:#94a3b8;margin-top:4px;line-height:1.45;">
+            Token বানাতে: GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → <b>repo</b> টিক দিয়ে Generate করুন।
+          </div>
+        </div>
+        <button type="button" id="ghPushSubmitBtn" class="btn btn-emerald" style="width:100%;justify-content:center;padding:10px 14px;font-size:13px;">
+          🚀 Push Full Project Now
+        </button>
+        <button type="button" id="ghPullImgsBtn" class="btn btn-sky" style="width:100%;justify-content:center;padding:9px 14px;font-size:12.5px;">
+          📥 Import Images from GitHub Repo Here
+        </button>
+        <div style="font-size:10.5px;color:#94a3b8;line-height:1.45;background:#0b1017;border:1px solid #1e293b;border-radius:8px;padding:8px 10px;">
+          💡 <b style="color:#cbd5e1;">Render Deploy টিপস:</b> Render Settings-এ Build Command দিন <code style="color:#7dd3fc;">npm install && npm run build</code> এবং Start Command দিন <code style="color:#7dd3fc;">npm start</code>।
+        </div>
+        <div id="ghPushStatus" class="msg" style="margin-top:2px;word-break:break-word;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var adminKey = sessionStorage.getItem('crazy_admin_key') || '';
+    var currentPromoCodes = [];
+    var currentCatalog = { games: [], packages: [] };
+    var currentBanners = [];
+    var currentHeroBanners = [];
+    var currentProductCards = [];
+    var selectedCatalogGameId = '';
+    window._ordersMap = {};
+    window._depositsMap = {};
+    var activeChatOrderId = '';
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    async function api(url, opts) {
+      opts = opts || {};
+      opts.headers = Object.assign({ 'Content-Type': 'application/json', 'x-admin-key': adminKey }, opts.headers || {});
+      var res = await fetch(url, opts);
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+      return data;
+    }
+
+    function renderWeights(containerId, wedges, prefix) {
+      var el = document.getElementById(containerId);
+      var total = wedges.reduce(function (a, b) { return a + Math.max(0, Number(b.weight) || 0); }, 0);
+      el.innerHTML = wedges.map(function (w) {
+        var pct = total > 0 ? ((Math.max(0, Number(w.weight) || 0) / total) * 100).toFixed(1) : '0.0';
+        return '<div class="w-row"><div><b style="color:#fff;">' + esc(w.title) + '</b><div style="font-size:10.5px;color:#94a3b8;">' + esc(w.line1) + '</div></div>' +
+          '<input type="number" min="0" max="500" class="inp mono" data-w-group="' + prefix + '" data-w-id="' + esc(w.id) + '" value="' + Number(w.weight) + '" />' +
+          '<div class="pct" id="pct-' + prefix + '-' + esc(w.id) + '">' + pct + '%</div></div>';
+      }).join('');
+      el.querySelectorAll('input[data-w-id]').forEach(function (inp) {
+        inp.addEventListener('input', function () {
+          var inputs = Array.from(el.querySelectorAll('input[data-w-id]'));
+          var sum = inputs.reduce(function (a, i) { return a + Math.max(0, Number(i.value) || 0); }, 0);
+          inputs.forEach(function (i) {
+            var p = sum > 0 ? ((Math.max(0, Number(i.value) || 0) / sum) * 100).toFixed(1) : '0.0';
+            var pEl = document.getElementById('pct-' + prefix + '-' + i.getAttribute('data-w-id'));
+            if (pEl) pEl.textContent = p + '%';
+          });
+        });
+      });
+    }
+
+    function renderPromoList() {
+      var el = document.getElementById('promoList');
+      if (!currentPromoCodes.length) {
+        el.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;">No promo codes added yet</div>';
+        return;
+      }
+      el.innerHTML = currentPromoCodes.map(function (p, idx) {
+        var lbl = p.discountType === 'percent' ? (p.value + '% OFF') : ('৳' + p.value + ' OFF');
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;background:#0b1017;border:1px solid #1e293b;font-size:11.5px;">' +
+          '<div><b class="mono" style="color:#fcd34d;">' + esc(p.code) + '</b> · ' + lbl + ' <span style="color:#94a3b8;">(Min ৳' + p.minOrderBdt + ', Used ' + (p.usedCount || 0) + '/' + p.maxUses + ')</span></div>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button type="button" class="btn btn-slate" style="padding:4px 8px;font-size:10.5px;" onclick="togglePromo(' + idx + ')">' + (p.active ? 'Active' : 'Paused') + '</button>' +
+            '<button type="button" class="btn btn-red" style="padding:4px 8px;font-size:10.5px;" onclick="deletePromo(' + idx + ')">✕</button>' +
+          '</div></div>';
+      }).join('');
+    }
+
+    function renderCatalogManager() {
+      var tabsEl = document.getElementById('catalogGameTabs');
+      var metaEl = document.getElementById('catalogGameMeta');
+      var bodyEl = document.getElementById('catalogPkgsBody');
+      if (!currentCatalog.games.length) {
+        tabsEl.innerHTML = '<span style="color:#94a3b8;font-size:12px;">No games added</span>';
+        metaEl.innerHTML = '';
+        bodyEl.innerHTML = '';
+        return;
+      }
+      tabsEl.innerHTML = currentCatalog.games.map(function (g) {
+        var isSel = g.id === selectedCatalogGameId;
+        return '<button type="button" class="btn ' + (isSel ? 'btn-gold' : 'btn-slate') + '" onclick="selectCatalogGame(\'' + esc(g.id) + '\')">' +
+          esc(g.name) + (g.active === false ? ' (Off)' : '') + '</button>';
+      }).join('');
+      var game = currentCatalog.games.find(function (g) { return g.id === selectedCatalogGameId; }) || currentCatalog.games[0];
+      selectedCatalogGameId = game.id;
+      metaEl.innerHTML = '<div style="flex:1;font-size:12px;"><b style="color:#fff;">' + esc(game.name) + '</b> · ' + esc(game.publisher) + ' (' + esc(game.currencyName) + ')</div>' +
+        '<button type="button" class="btn ' + (game.active === false ? 'btn-red' : 'btn-emerald') + '" onclick="toggleCatalogGameActive(\'' + esc(game.id) + '\')">' +
+        (game.active === false ? 'Maintenance (Paused)' : 'Game Active') + '</button>';
+
+      var pkgs = currentCatalog.packages.map(function (p, i) { return { p: p, i: i }; }).filter(function (item) {
+        return item.p.gameId === selectedCatalogGameId;
+      });
+      if (!pkgs.length) {
+        bodyEl.innerHTML = '<tr><td colspan="6" style="color:#94a3b8;text-align:center;">No packages in this game yet. Add one below.</td></tr>';
+        return;
+      }
+      bodyEl.innerHTML = pkgs.map(function (item) {
+        var p = item.p;
+        var idx = item.i;
+        var inStk = p.inStock !== false;
+        return '<tr>' +
+          '<td><input type="text" class="inp" value="' + esc(p.amountLabel) + '" onchange="updPkgField(' + idx + ', \'amountLabel\', this.value)" /></td>' +
+          '<td><input type="text" class="inp" value="' + esc(p.bonusLabel || '') + '" onchange="updPkgField(' + idx + ', \'bonusLabel\', this.value)" /></td>' +
+          '<td><input type="number" min="10" class="inp mono" style="width:90px;" value="' + Number(p.priceBdt) + '" onchange="updPkgField(' + idx + ', \'priceBdt\', Number(this.value))" /></td>' +
+          '<td style="text-align:center;"><input type="checkbox" ' + (p.popular ? 'checked' : '') + ' onchange="updPkgField(' + idx + ', \'popular\', this.checked)" /></td>' +
+          '<td><button type="button" class="btn ' + (inStk ? 'btn-emerald' : 'btn-red') + '" style="padding:5px 9px;font-size:11px;" onclick="togglePkgStock(' + idx + ')">' + (inStk ? 'In Stock' : 'Out of Stock') + '</button></td>' +
+          '<td><button type="button" class="btn btn-red" style="padding:5px 8px;font-size:11px;" onclick="deleteCatalogPkg(' + idx + ')">✕</button></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    window.togglePromo = function (idx) {
+      if (currentPromoCodes[idx]) {
+        currentPromoCodes[idx].active = !currentPromoCodes[idx].active;
+        renderPromoList();
+        saveConfig();
+      }
+    };
+    window.deletePromo = function (idx) {
+      currentPromoCodes.splice(idx, 1);
+      renderPromoList();
+      saveConfig();
+    };
+    window.selectCatalogGame = function (gid) {
+      selectedCatalogGameId = gid;
+      renderCatalogManager();
+    };
+    window.toggleCatalogGameActive = function (gid) {
+      var g = currentCatalog.games.find(function (x) { return x.id === gid; });
+      if (g) {
+        g.active = g.active === false ? true : false;
+        renderCatalogManager();
+      }
+    };
+    window.updPkgField = function (idx, field, val) {
+      if (currentCatalog.packages[idx]) currentCatalog.packages[idx][field] = val;
+    };
+    window.togglePkgStock = function (idx) {
+      var p = currentCatalog.packages[idx];
+      if (p) {
+        p.inStock = p.inStock === false ? true : false;
+        renderCatalogManager();
+      }
+    };
+    window.deleteCatalogPkg = function (idx) {
+      currentCatalog.packages.splice(idx, 1);
+      renderCatalogManager();
+    };
+    window.updateOrderStatus = async function (orderId, status) {
+      try {
+        await api('/api/admin/orders/status', { method: 'POST', body: JSON.stringify({ orderId: orderId, status: status }) });
+        await loadDashboard();
+      } catch (e) {
+        document.getElementById('saveBanner').textContent = '❌ ' + e.message;
+      }
+    };
+    window.retryAutoDeliver = async function (orderId) {
+      var st = document.getElementById('ucbStatusMsg');
+      if (st) { st.className = 'msg'; st.textContent = '⏳ Running UcBot auto-delivery for ' + orderId + '...'; }
+      try {
+        var r = await api('/api/admin/orders/auto-deliver', { method: 'POST', body: JSON.stringify({ orderId: orderId }) });
+        if (st) {
+          st.className = r.ok ? 'msg' : 'msg err';
+          st.textContent = r.ok ? ('✅ Auto-delivered ' + orderId + '!') : ('❌ ' + (r.error || 'Delivery failed'));
+        }
+        await loadDashboard();
+      } catch (e) {
+        if (st) { st.className = 'msg err'; st.textContent = '❌ ' + e.message; }
+      }
+    };
+    window.walletAction = async function (depositId, action) {
+      try {
+        await api('/api/admin/wallet/action', { method: 'POST', body: JSON.stringify({ depositId: depositId, action: action }) });
+        await loadDashboard();
+      } catch (e) {
+        document.getElementById('saveBanner').textContent = '❌ ' + e.message;
+      }
+    };
+
+    var currentUcbotRules = {};
+    var currentVault = { stockByPackage: {}, items: [] };
+    window.setUcbotRuleMode = function (pkgId, mode) {
+      if (mode === 'manual') {
+        delete currentUcbotRules[pkgId];
+      } else if (mode === 'unipin') {
+        var prev = currentUcbotRules[pkgId] || {};
+        currentUcbotRules[pkgId] = { mode: 'unipin', unipinCount: Math.max(1, Math.min(5, Number(prev.unipinCount) || 1)) };
+      } else if (mode === 'shell') {
+        var prevS = currentUcbotRules[pkgId] || {};
+        currentUcbotRules[pkgId] = { mode: 'shell', shellPackage: prevS.shellPackage || 'LITE' };
+      }
+      renderUcbotManager();
+    };
+    window.setUcbotRuleVal = function (pkgId, val) {
+      var rule = currentUcbotRules[pkgId];
+      if (!rule) return;
+      if (rule.mode === 'unipin') {
+        rule.unipinCount = Math.max(1, Math.min(5, Number(val) || 1));
+      } else if (rule.mode === 'shell') {
+        rule.shellPackage = String(val || 'LITE').trim();
+      }
+    };
+    window.deleteVaultCode = async function (id) {
+      var msg = document.getElementById('ucbVaultMsg');
+      try {
+        var r = await api('/api/admin/ucbot/vault/delete', { method: 'POST', body: JSON.stringify({ id: id }) });
+        if (r.unipinVault) currentVault = r.unipinVault;
+        renderUcbotManager();
+      } catch (e) {
+        if (msg) { msg.className = 'msg err'; msg.textContent = '❌ ' + e.message; }
+      }
+    };
+    function renderUcbotManager() {
+      var pkgs = (currentCatalog && Array.isArray(currentCatalog.packages)) ? currentCatalog.packages : [];
+      var games = (currentCatalog && Array.isArray(currentCatalog.games)) ? currentCatalog.games : [];
+      var stockMap = (currentVault && currentVault.stockByPackage) || {};
+      var rulesEl = document.getElementById('ucbRulesList');
+      var pkgSelect = document.getElementById('ucbVaultPkg');
+      if (pkgSelect) {
+        var prevSel = pkgSelect.value;
+        pkgSelect.innerHTML = pkgs.map(function (pk) {
+          var gm = games.find(function (g) { return g.id === pk.gameId; });
+          var stk = stockMap[pk.id] || 0;
+          return '<option value="' + esc(pk.id) + '">' + esc((gm ? gm.name + ' · ' : '') + pk.amountLabel + ' (Stock: ' + stk + ')') + '</option>';
+        }).join('');
+        if (prevSel && pkgs.some(function (p) { return p.id === prevSel; })) pkgSelect.value = prevSel;
+      }
+      if (rulesEl) {
+        rulesEl.innerHTML = pkgs.map(function (pk) {
+          var gm = games.find(function (g) { return g.id === pk.gameId; });
+          var rule = currentUcbotRules[pk.id] || { mode: 'manual' };
+          var stk = stockMap[pk.id] || 0;
+          var extraInput = rule.mode === 'unipin'
+            ? '<input type="number" min="1" max="5" class="inp mono" style="width:62px;padding:4px 6px;font-size:11px;" title="Codes per order (1-5)" value="' + (rule.unipinCount || 1) + '" onchange="setUcbotRuleVal(\'' + esc(pk.id) + '\', this.value)" />'
+            : (rule.mode === 'shell'
+              ? '<input type="text" class="inp mono" style="width:92px;padding:4px 6px;font-size:11px;" placeholder="LITE/3D/lvl6" value="' + esc(rule.shellPackage || 'LITE') + '" onchange="setUcbotRuleVal(\'' + esc(pk.id) + '\', this.value)" />'
+              : '');
+          return '<div style="display:flex;align-items:center;gap:6px;background:rgba(2,6,23,0.65);border:1px solid #1e293b;border-radius:8px;padding:6px 8px;">' +
+            '<div style="flex:1;min-width:0;"><div style="font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(pk.amountLabel) + ' <span style="color:#fcd34d;font-weight:600;">৳' + pk.priceBdt + '</span></div><div style="font-size:10px;color:#94a3b8;">' + esc(gm ? gm.name : pk.gameId) + ' · Stock: <b style="color:' + (stk > 0 ? '#34d399' : '#94a3b8') + ';">' + stk + '</b></div></div>' +
+            '<select class="inp" style="width:125px;padding:4px 6px;font-size:11px;" onchange="setUcbotRuleMode(\'' + esc(pk.id) + '\', this.value)">' +
+              '<option value="manual"' + (rule.mode === 'manual' ? ' selected' : '') + '>Manual</option>' +
+              '<option value="unipin"' + (rule.mode === 'unipin' ? ' selected' : '') + '>UniPin Stock</option>' +
+              '<option value="shell"' + (rule.mode === 'shell' ? ' selected' : '') + '>MY/SG Shell</option>' +
+            '</select>' + extraInput +
+          '</div>';
+        }).join('');
+      }
+      var vBody = document.getElementById('ucbVaultBody');
+      if (vBody) {
+        var items = (currentVault && Array.isArray(currentVault.items)) ? currentVault.items : [];
+        vBody.innerHTML = items.length === 0
+          ? '<tr><td colspan="4" style="color:#94a3b8;text-align:center;">No UniPin voucher codes added yet</td></tr>'
+          : items.map(function (it) {
+              var pk = pkgs.find(function (p) { return p.id === it.packageId; });
+              var stCol = it.status === 'Unused' ? '#34d399' : (it.status === 'Used' ? '#7dd3fc' : '#f87171');
+              return '<tr><td style="font-size:11px;">' + esc(pk ? pk.amountLabel : it.packageId) + '</td>' +
+                '<td class="mono" style="font-size:11px;color:#fff;">' + esc(it.maskedCode) + '</td>' +
+                '<td style="font-size:10.5px;color:' + stCol + ';font-weight:700;">' + esc(it.status) + (it.usedByOrderId ? ('<div style="font-size:9.5px;color:#94a3b8;">' + esc(it.usedByOrderId) + '</div>') : '') + '</td>' +
+                '<td><button type="button" class="btn btn-red" style="padding:3px 6px;font-size:10px;" onclick="deleteVaultCode(\'' + esc(it.id) + '\')">✕</button></td></tr>';
+            }).join('');
+      }
+    }
+
+    window.openProofModal = function (type, id) {
+      var item = type === 'deposit' ? window._depositsMap[id] : window._ordersMap[id];
+      if (!item || !item.screenshotUrl) return;
+      document.getElementById('proofImg').src = item.screenshotUrl;
+      document.getElementById('proofMeta').textContent =
+        (item.id || '') + ' · ' + (item.userName || '') + ' · TrxID: ' + (item.trxId || 'N/A');
+      document.getElementById('proofModal').classList.add('open');
+    };
+    window.closeProofModal = function () {
+      document.getElementById('proofModal').classList.remove('open');
+      document.getElementById('proofImg').src = '';
+    };
+
+    function renderChatMessages(ord) {
+      var msgs = Array.isArray(ord.supportMessages) ? ord.supportMessages : [];
+      var box = document.getElementById('chatMessages');
+      if (!msgs.length) {
+        box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:11.5px;padding:18px 0;">No messages yet.</div>';
+        return;
+      }
+      box.innerHTML = msgs.map(function (m) {
+        var cls = m.sender === 'admin' ? 'admin' : 'user';
+        var who = m.sender === 'admin' ? '🛡️ Admin' : esc(m.senderName || 'User');
+        return '<div class="chat-msg ' + cls + '"><div style="font-size:10px;opacity:0.75;margin-bottom:2px;">' + who + ' · ' + esc(m.createdAt) + '</div><div>' + esc(m.text) + '</div></div>';
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.openChatReplyModal = function (orderId) {
+      var ord = window._ordersMap[orderId];
+      if (!ord) return;
+      activeChatOrderId = orderId;
+      document.getElementById('chatTitle').textContent = '💬 Order Support · ' + ord.id;
+      document.getElementById('chatMeta').textContent = ord.userName + ' · ' + ord.gameName + ' (' + ord.packageLabel + ') · UID: ' + ord.playerUid;
+      document.getElementById('chatErr').textContent = '';
+      renderChatMessages(ord);
+      document.getElementById('chatModal').classList.add('open');
+    };
+    window.closeChatModal = function () {
+      document.getElementById('chatModal').classList.remove('open');
+      activeChatOrderId = '';
+    };
+
+    async function loadDashboard() {
+      var data = await api('/api/admin/dashboard');
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('dashView').style.display = 'block';
+      document.getElementById('refreshBtn').style.display = 'inline-flex';
+      document.getElementById('saveAllBtn').style.display = 'inline-flex';
+      document.getElementById('githubPushOpenBtn').style.display = 'inline-flex';
+
+      document.getElementById('statsGrid').innerHTML =
+        '<div class="stat-card"><div class="stat-lbl">Total Users</div><div class="stat-val">' + data.stats.totalUsers + '</div></div>' +
+        '<div class="stat-card"><div class="stat-lbl">Total Spins</div><div class="stat-val">' + data.stats.totalSpins + '</div></div>' +
+        '<div class="stat-card"><div class="stat-lbl">Total Orders</div><div class="stat-val">' + data.stats.totalOrders + '</div></div>' +
+        '<div class="stat-card"><div class="stat-lbl">Discounts Given</div><div class="stat-val">৳' + data.stats.totalDiscountGiven + '</div></div>' +
+        '<div class="stat-card"><div class="stat-lbl">Pending Deposits</div><div class="stat-val">' + (data.stats.pendingDeposits || 0) + '</div></div>' +
+        '<div class="stat-card"><div class="stat-lbl">Auto-SMS Matched</div><div class="stat-val" style="color:#34d399;">' + (data.stats.smsMatchedCount || 0) + ' / ' + (data.stats.smsReceivedCount || 0) + '</div></div>' +
+        '<div class="stat-card"><div class="stat-lbl">Duplicate TrxID Blocked</div><div class="stat-val" style="color:#f87171;">' + (data.stats.blockedDuplicates || 0) + '</div></div>';
+
+      renderWeights('regWeightsList', data.regularWedges, 'reg');
+      renderWeights('goldWeightsList', data.goldenWedges, 'gold');
+
+      var c = data.config || {};
+      var r = c.rules || {};
+      document.getElementById('ruleExpiryHours').value = r.expiryHours ?? 24;
+      document.getElementById('ruleMinOrder').value = r.minOrderBdt ?? 300;
+      document.getElementById('ruleMaxDiscount').value = r.maxDiscountBdt ?? 150;
+      document.getElementById('ruleBigPercent').value = r.bigPercentThreshold ?? 40;
+      document.getElementById('ruleBigFlat').value = r.bigFlatThreshold ?? 200;
+
+      var pn = c.paymentNumbers || {};
+      document.getElementById('payBkash').value = pn.bkash || '';
+      document.getElementById('payNagad').value = pn.nagad || '';
+      document.getElementById('payRocket').value = pn.rocket || '';
+      document.getElementById('walletCashback').value = c.walletCashbackPercent ?? 3;
+
+      var sup = c.support || {};
+      document.getElementById('supWhatsapp').value = sup.whatsapp || '';
+      document.getElementById('supTelegram').value = sup.telegram || '';
+
+      var fs = c.flashSale || {};
+      document.getElementById('flashActive').value = fs.active ? '1' : '0';
+      document.getElementById('flashTitle').value = fs.title || 'Happy Hour Flash Sale';
+      document.getElementById('flashPercent').value = fs.extraPercent ?? 5;
+
+      currentPromoCodes = Array.isArray(c.promoCodes) ? c.promoCodes : [];
+      renderPromoList();
+
+      if (c.catalog && Array.isArray(c.catalog.games)) {
+        currentCatalog = c.catalog;
+        if (!selectedCatalogGameId || !currentCatalog.games.some(function (g) { return g.id === selectedCatalogGameId; })) {
+          selectedCatalogGameId = currentCatalog.games[0] ? currentCatalog.games[0].id : '';
+        }
+      }
+      renderCatalogManager();
+
+      document.getElementById('tgToken').value = c.telegramBotToken || '';
+      document.getElementById('tgChatId').value = c.telegramChatId || '';
+      var tgStEl = document.getElementById('tgStatus');
+      if (tgStEl && !tgStEl.textContent) {
+        tgStEl.className = 'msg';
+        tgStEl.textContent = c.telegramWebhookConfigured
+          ? '✅ Telegram Webhook secret ready (click Enable 1-Tap Buttons once deployed on HTTPS).'
+          : '';
+      }
+
+      var whUrl = window.location.origin + '/api/sms-webhook';
+      var secVal = c.smsWebhookSecret || '';
+      document.getElementById('smsWebhookUrl').value = whUrl;
+      var secInp = document.getElementById('smsWebhookSecret');
+      secInp.value = secVal;
+      secInp.readOnly = Boolean(c.smsSecretFromEnv);
+      document.getElementById('smsEnvNote').textContent = c.smsSecretFromEnv
+        ? 'Managed by SMS_WEBHOOK_SECRET env variable'
+        : 'Instant bKash / Nagad / Rocket / Upay Auto-Verify';
+      document.getElementById('smsJsonSample').textContent = JSON.stringify({
+        secret: secVal || 'YOUR_SECRET',
+        sender: '{from}',
+        text: '{body}'
+      });
+
+      var udp = c.uddoktapay || {};
+      document.getElementById('udpEnabled').value = udp.enabled ? '1' : '0';
+      document.getElementById('udpBaseUrl').value = udp.baseUrl || '';
+      document.getElementById('udpApiKey').value = '';
+      document.getElementById('udpWebhookUrl').value = window.location.origin + '/api/uddoktapay/webhook';
+      var udpBadge = document.getElementById('udpStatusBadge');
+      var udpHint = document.getElementById('udpKeyHint');
+      if (udp.envManaged) {
+        udpBadge.textContent = udp.enabled ? 'Active · Managed by ENV' : 'Disabled · ENV';
+        udpBadge.style.background = udp.enabled ? '#064e3b' : '#451a03';
+        udpBadge.style.color = udp.enabled ? '#34d399' : '#fcd34d';
+        udpHint.textContent = '✓ Managed by Render/Server ENV variables (UDDOKTAPAY_API_KEY & UDDOKTAPAY_BASE_URL)';
+        udpHint.style.color = '#7dd3fc';
+      } else if (udp.enabled && udp.hasApiKey && udp.baseUrl) {
+        udpBadge.textContent = 'Active · 1-Sec Verify Ready';
+        udpBadge.style.background = '#064e3b';
+        udpBadge.style.color = '#34d399';
+        udpHint.textContent = '✓ API Key Saved securely (leave blank to keep existing key)';
+        udpHint.style.color = '#34d399';
+      } else if (udp.hasApiKey) {
+        udpBadge.textContent = 'Configured (Disabled)';
+        udpBadge.style.background = '#451a03';
+        udpBadge.style.color = '#fcd34d';
+        udpHint.textContent = '✓ API Key Saved securely (leave blank to keep existing key)';
+        udpHint.style.color = '#fcd34d';
+      } else {
+        udpBadge.textContent = 'Not Configured';
+        udpBadge.style.background = '#1e293b';
+        udpBadge.style.color = '#94a3b8';
+        udpHint.textContent = 'Enter your UddoktaPay API Key (found in UddoktaPay Dashboard → API Key / Brand Settings).';
+        udpHint.style.color = '#94a3b8';
+      }
+
+      var ucb = c.ucbot || {};
+      document.getElementById('ucbEnabled').value = ucb.enabled ? '1' : '0';
+      document.getElementById('ucbToken').value = '';
+      document.getElementById('ucbShellCode').value = ucb.shellCode === 'sgshell' ? 'sgshell' : 'shell';
+      document.getElementById('ucbShellUser').value = ucb.shellUsername || '';
+      document.getElementById('ucbShellPass').value = '';
+      document.getElementById('ucbShellAuth').value = '';
+      document.getElementById('ucbDiscordWebhook').value = '';
+      document.getElementById('ucbPassHint').textContent = ucb.hasShellPassword ? '✓ Password saved securely (leave blank to keep)' : 'Not set';
+      document.getElementById('ucbAuthHint').textContent = ucb.hasShellAutocode ? '✓ 2FA Autocode saved securely (leave blank to keep)' : 'Not set';
+      var dHint = document.getElementById('ucbDiscordHint');
+      if (dHint) {
+        dHint.textContent = ucb.hasDiscordWebhook ? '✓ Discord Webhook active (leave blank to keep)' : 'Optional: Paste https://discord.com/api/webhooks/... for instant bot alerts';
+        dHint.style.color = ucb.hasDiscordWebhook ? '#34d399' : '#94a3b8';
+      }
+      var ucbBadge = document.getElementById('ucbStatusBadge');
+      var ucbTokHint = document.getElementById('ucbTokenHint');
+      if (ucb.envManaged) {
+        ucbBadge.textContent = ucb.enabled ? 'Active · Managed by ENV' : 'Disabled · ENV';
+        ucbBadge.style.background = ucb.enabled ? '#064e3b' : '#451a03';
+        ucbBadge.style.color = ucb.enabled ? '#34d399' : '#fcd34d';
+        ucbTokHint.textContent = '✓ Managed by UCBOT_API_TOKEN env variable';
+        ucbTokHint.style.color = '#7dd3fc';
+      } else if (ucb.enabled && ucb.hasApiToken) {
+        ucbBadge.textContent = 'Active · 24/7 Bot Ready';
+        ucbBadge.style.background = '#064e3b';
+        ucbBadge.style.color = '#34d399';
+        ucbTokHint.textContent = '✓ UUID Token saved securely (leave blank to keep)';
+        ucbTokHint.style.color = '#34d399';
+      } else if (ucb.hasApiToken) {
+        ucbBadge.textContent = 'Configured (Disabled)';
+        ucbBadge.style.background = '#451a03';
+        ucbBadge.style.color = '#fcd34d';
+        ucbTokHint.textContent = '✓ UUID Token saved securely (enable dropdown above when ready)';
+        ucbTokHint.style.color = '#fcd34d';
+      } else {
+        ucbBadge.textContent = 'Not Configured';
+        ucbBadge.style.background = '#1e293b';
+        ucbBadge.style.color = '#94a3b8';
+        ucbTokHint.textContent = 'Paste UUID token from ucbot.net/free-fire-api (stored server-side only)';
+        ucbTokHint.style.color = '#94a3b8';
+      }
+      currentUcbotRules = Object.assign({}, ucb.packageRules || {});
+      currentVault = data.unipinVault || { stockByPackage: {}, items: [] };
+      renderUcbotManager();
+
+      var ann = c.announcement || {};
+      document.getElementById('noticeActive').value = ann.active === false ? '0' : '1';
+      document.getElementById('noticeTag').value = ann.tagLabel || 'NOTICE';
+      document.getElementById('noticeText').value = ann.text || '';
+
+      currentBanners = Array.isArray(c.banners) ? c.banners : [];
+      renderBannersAdmin();
+
+      var ss = c.siteSettings || {};
+      document.getElementById('ssSiteName').value = ss.siteName || 'Crazy_Top_Up (24)';
+      document.getElementById('ssLogoUrl').value = ss.logoUrl || 'Main logo.jpg';
+      setThemeColorInputs(ss.themeColor || '#d97706', ss.themeAccent || '#f59e0b');
+      document.getElementById('ssFontStyle').value = ss.fontStyle || 'default';
+      document.getElementById('ssSvgTitleStyle').value = ss.svgTitleStyle || 'none';
+      renderAdminTitlePreview();
+      updateImgPreview('ssLogoPreview', ss.logoUrl || 'Main logo.jpg');
+      document.getElementById('ssPopupActive').value = ss.popupActive === false ? '0' : '1';
+      document.getElementById('ssPopupImg').value = ss.popupImageUrl || 'Notification.jpg';
+      updateImgPreview('ssPopupPreview', ss.popupImageUrl || 'Notification.jpg');
+      document.getElementById('ssPopupText').value = ss.popupText || '';
+      document.getElementById('ssTgChannel').value = ss.telegramChannel || sup.telegram || '';
+      document.getElementById('ssTgGroup').value = ss.telegramGroup || '';
+      document.getElementById('ssYtChannel').value = ss.youtubeChannel || '';
+      document.getElementById('ssHelpTitle').value = ss.helplineTitle || 'Telegram HelpLine';
+      document.getElementById('ssHelpHours').value = ss.helplineHours || 'সকাল ৮টা থেকে রাত ১২টা';
+      document.getElementById('ssAppMode').value = ss.appDownloadMode || 'auto';
+      document.getElementById('ssAppUrl').value = ss.appDownloadUrl || '';
+      document.getElementById('ssAppLabel').value = ss.appStoreLabel || 'Google Play';
+      document.getElementById('ssNoticeTitle').value = ss.footerNoticeTitle || 'নোটিশ:';
+      document.getElementById('ssNoticeText').value = ss.footerNoticeText || '';
+      document.getElementById('ssAlertTitle').value = ss.footerAlertTitle || 'বিশেষ সতর্কতা:';
+      document.getElementById('ssAlertText').value = ss.footerAlertText || '';
+      currentHeroBanners = Array.isArray(ss.heroBanners) ? ss.heroBanners : [];
+      currentProductCards = Array.isArray(ss.productCards) ? ss.productCards : [];
+      renderHeroBannersAdmin();
+      renderProductCardsAdmin();
+
+      window._ordersMap = {};
+      (data.ordersLog || []).forEach(function (o) { window._ordersMap[o.id] = o; });
+      window._depositsMap = {};
+      (data.walletDeposits || []).forEach(function (d) { window._depositsMap[d.id] = d; });
+
+      if (activeChatOrderId && window._ordersMap[activeChatOrderId]) {
+        renderChatMessages(window._ordersMap[activeChatOrderId]);
+      }
+
+      document.getElementById('ordersLogBody').innerHTML = (data.ordersLog || []).length === 0
+        ? '<tr><td colspan="5" style="color:#94a3b8;text-align:center;">No orders recorded yet</td></tr>'
+        : data.ordersLog.map(function (o) {
+            var st = o.status || 'Pending';
+            var proofBtn = o.screenshotUrl
+              ? '<button type="button" class="btn btn-slate" style="padding:3px 7px;font-size:10px;margin-top:4px;" onclick="openProofModal(\'order\', \'' + esc(o.id) + '\')">📸 Proof</button>'
+              : '';
+            var msgCount = Array.isArray(o.supportMessages) ? o.supportMessages.length : 0;
+            var chatBtn = '<button type="button" class="btn ' + (msgCount > 0 ? 'btn-sky' : 'btn-slate') + '" style="padding:3px 7px;font-size:10px;margin-top:4px;" onclick="openChatReplyModal(\'' + esc(o.id) + '\')">💬 Chat' + (msgCount > 0 ? ' (' + msgCount + ')' : '') + '</button>';
+            var autoBtn = (st === 'Pending' || st === 'Processing')
+              ? '<button type="button" class="btn btn-emerald" style="padding:3px 7px;font-size:10px;margin-top:4px;" onclick="retryAutoDeliver(\'' + esc(o.id) + '\')">⚡ Auto-Deliver</button>'
+              : '';
+            var autoNoteHtml = o.autoDeliveryNote
+              ? '<div style="font-size:10px;margin-top:2px;color:' + (o.autoDeliveryStatus === 'Delivered' ? '#34d399' : '#fbbf24') + ';">' + esc(o.autoDeliveryNote) + '</div>'
+              : '';
+            var nickHtml = o.deliveredNickname
+              ? '<div style="font-size:10px;color:#7dd3fc;">🎮 ' + esc(o.deliveredNickname) + '</div>'
+              : '';
+            return '<tr><td><div class="mono" style="color:#fff;font-weight:700;">' + esc(o.id) + '</div><div style="font-size:10.5px;color:#94a3b8;">' + esc(o.userName) + '</div></td>' +
+              '<td><b>' + esc(o.gameName) + '</b><div style="font-size:10.5px;color:#94a3b8;">UID: ' + esc(o.playerUid) + '</div>' + nickHtml + autoNoteHtml + '</td>' +
+              '<td><div>' + esc(o.paymentMethod) + '</div>' + (o.trxId ? '<div class="mono" style="font-size:10.5px;color:#7dd3fc;">' + esc(o.trxId) + ' (' + esc(o.senderNumber) + ')</div>' : '') + '<div style="display:flex;gap:4px;flex-wrap:wrap;">' + proofBtn + chatBtn + autoBtn + '</div></td>' +
+              '<td class="mono" style="color:#fcd34d;font-weight:800;">৳' + o.finalPrice + (o.discountSaved ? '<div style="font-size:10px;color:#34d399;">-৳' + o.discountSaved + '</div>' : '') + '</td>' +
+              '<td><select class="inp" style="padding:4px 6px;font-size:11px;min-width:105px;" onchange="updateOrderStatus(\'' + esc(o.id) + '\', this.value)">' +
+                ['Pending', 'Processing', 'Completed', 'Rejected'].map(function (opt) { return '<option value="' + opt + '"' + (st === opt ? ' selected' : '') + '>' + opt + '</option>'; }).join('') +
+              '</select></td></tr>';
+          }).join('');
+
+      document.getElementById('walletDepositsBody').innerHTML = (data.walletDeposits || []).length === 0
+        ? '<tr><td colspan="4" style="color:#94a3b8;text-align:center;">No deposit requests yet</td></tr>'
+        : data.walletDeposits.map(function (d) {
+            var act = d.status === 'Pending'
+              ? '<div style="display:flex;gap:5px;"><button type="button" class="btn btn-emerald" style="padding:4px 8px;font-size:10.5px;" onclick="walletAction(\'' + esc(d.id) + '\', \'Approved\')">Approve</button><button type="button" class="btn btn-red" style="padding:4px 8px;font-size:10.5px;" onclick="walletAction(\'' + esc(d.id) + '\', \'Rejected\')">Reject</button></div>'
+              : '<span class="mono" style="font-size:11px;">' + esc(d.status) + '</span>';
+            var depProofBtn = d.screenshotUrl
+              ? '<div style="margin-top:4px;"><button type="button" class="btn btn-slate" style="padding:3px 7px;font-size:10px;" onclick="openProofModal(\'deposit\', \'' + esc(d.id) + '\')">📸 Proof</button></div>'
+              : '';
+            return '<tr><td><b>' + esc(d.userName) + '</b><div style="font-size:10px;color:#94a3b8;">' + esc(d.userIdentifier) + '</div></td>' +
+              '<td class="mono" style="color:#34d399;font-weight:800;">৳' + d.amountBdt + '<div style="font-size:10.5px;color:#94a3b8;">' + esc(d.method) + '</div></td>' +
+              '<td class="mono" style="font-size:11px;">' + esc(d.trxId) + '<div style="color:#94a3b8;">' + esc(d.senderNumber) + '</div>' + depProofBtn + '</td>' +
+              '<td>' + act + '</td></tr>';
+          }).join('');
+
+      document.getElementById('spinsLogBody').innerHTML = (data.spinsLog || []).length === 0
+        ? '<tr><td colspan="4" style="color:#94a3b8;text-align:center;">No spins yet</td></tr>'
+        : data.spinsLog.map(function (s) {
+            return '<tr><td>' + esc(s.userName) + '</td><td>' + esc(s.rewardTitle) + '</td><td class="mono" style="color:#fcd34d;">' + esc(s.code || '-') + '</td><td style="font-size:11px;color:#94a3b8;">' + esc(s.createdAt) + '</td></tr>';
+          }).join('');
+
+      document.getElementById('usersLogBody').innerHTML = (data.users || []).length === 0
+        ? '<tr><td colspan="5" style="color:#94a3b8;text-align:center;">No users yet</td></tr>'
+        : data.users.map(function (u) {
+            return '<tr><td><b>' + esc(u.name) + '</b><div style="font-size:10px;color:#94a3b8;">' + esc(u.identifier) + '</div></td>' +
+              '<td><b style="color:#c084fc;">' + esc(u.vipRank) + '</b> <span class="mono">(৳' + (u.lifetimeSpendBdt || 0) + ')</span></td>' +
+              '<td class="mono" style="color:#34d399;">৳' + (u.walletBalanceBdt || 0) + '</td>' +
+              '<td class="mono">' + (u.streakCount || 0) + '/7</td>' +
+              '<td class="mono">' + (u.referredCount || 0) + ' / ' + (u.ordersCount || 0) + '</td></tr>';
+          }).join('');
+
+      document.getElementById('smsPaymentsBody').innerHTML = (data.smsPayments || []).length === 0
+        ? '<tr><td colspan="6" style="color:#94a3b8;text-align:center;">No MFS SMS received yet. Forward bKash/Nagad/Rocket SMS or click Simulate SMS.</td></tr>'
+        : data.smsPayments.map(function (s) {
+            var isMatched = s.status === 'Matched';
+            var statusHtml = isMatched
+              ? '<span style="display:inline-block;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:800;background:rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(16,185,129,0.45);">Matched · ' + esc(s.matchedRefId || '') + '</span>'
+              : '<span style="display:inline-block;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:800;background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.3);">Unused</span>';
+            return '<tr>' +
+              '<td><b>' + esc(s.provider) + '</b></td>' +
+              '<td class="mono" style="color:#fcd34d;font-weight:800;">৳' + Number(s.amountBdt || 0) + '</td>' +
+              '<td class="mono" style="color:#7dd3fc;">' + esc(s.trxId) + '</td>' +
+              '<td class="mono" style="font-size:11px;color:#cbd5e1;">' + esc(s.sender) + '</td>' +
+              '<td>' + statusHtml + '</td>' +
+              '<td class="mono" style="font-size:11px;color:#94a3b8;">' + esc(s.receivedAt) + '</td>' +
+              '</tr>';
+          }).join('');
+
+      document.getElementById('activityLogBody').innerHTML = (data.activityLog || []).length === 0
+        ? '<tr><td colspan="4" style="color:#94a3b8;text-align:center;">No security or admin events recorded yet</td></tr>'
+        : data.activityLog.map(function (a) {
+            var badgeColor = a.level === 'danger'
+              ? 'background:rgba(239,68,68,0.16);color:#fca5a5;border:1px solid rgba(239,68,68,0.45);'
+              : a.level === 'warning'
+              ? 'background:rgba(245,158,11,0.16);color:#fcd34d;border:1px solid rgba(245,158,11,0.45);'
+              : a.level === 'success'
+              ? 'background:rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(16,185,129,0.45);'
+              : 'background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);';
+            return '<tr>' +
+              '<td><span style="display:inline-block;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:800;' + badgeColor + '">' + esc(a.action) + '</span></td>' +
+              '<td style="color:#e2e8f0;">' + esc(a.detail) + '</td>' +
+              '<td style="color:#94a3b8;font-weight:700;">' + esc(a.actor) + '</td>' +
+              '<td class="mono" style="font-size:11px;color:#94a3b8;">' + esc(a.createdAt) + '</td>' +
+              '</tr>';
+          }).join('');
+    }
+
+    function renderBannersAdmin() {
+      var el = document.getElementById('bannersAdminList');
+      if (!currentBanners.length) {
+        el.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;">No slider banners configured. Add one below.</div>';
+        return;
+      }
+      el.innerHTML = currentBanners.map(function (bn, idx) {
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:10px;background:#0b1017;border:1px solid #1e293b;">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="font-size:11px;font-weight:800;color:#fcd34d;">[' + esc(bn.badge) + '] <span style="color:#fff;">' + esc(bn.title) + '</span></div>' +
+            '<div style="font-size:10.5px;color:#94a3b8;">' + esc(bn.subtitle) + ' · CTA: <b>' + esc(bn.ctaLabel) + '</b> (' + esc(bn.actionType) + (bn.actionTarget ? ':' + esc(bn.actionTarget) : '') + ')</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-shrink:0;">' +
+            '<button type="button" class="btn ' + (bn.active !== false ? 'btn-emerald' : 'btn-slate') + '" style="padding:4px 8px;font-size:10.5px;" onclick="toggleBanner(' + idx + ')">' + (bn.active !== false ? 'Active' : 'Paused') + '</button>' +
+            '<button type="button" class="btn btn-red" style="padding:4px 8px;font-size:10.5px;" onclick="deleteBanner(' + idx + ')">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    var ADMIN_THEME_PRESETS = [
+      { name: 'Golden Luxury', primary: '#d97706', accent: '#f59e0b' },
+      { name: 'Neon Purple', primary: '#7c3aed', accent: '#a855f7' },
+      { name: 'Royal Blue', primary: '#2563eb', accent: '#3b82f6' },
+      { name: 'Cyber Cyan', primary: '#0284c7', accent: '#22d3ee' },
+      { name: 'Emerald Neon', primary: '#059669', accent: '#10b981' },
+      { name: 'Crimson Red', primary: '#dc2626', accent: '#ef4444' },
+      { name: 'Hot Pink', primary: '#db2777', accent: '#ec4899' },
+      { name: 'Fire Orange', primary: '#ea580c', accent: '#f97316' },
+      { name: 'Ocean Teal', primary: '#0d9488', accent: '#14b8a6' },
+      { name: 'Electric Indigo', primary: '#4f46e5', accent: '#818cf8' },
+      { name: 'Rose Gold', primary: '#e11d48', accent: '#fb7185' },
+      { name: 'Neon Lime', primary: '#65a30d', accent: '#84cc16' },
+      { name: 'Sun Yellow', primary: '#ca8a04', accent: '#eab308' },
+      { name: 'Deep Magenta', primary: '#a21caf', accent: '#d946ef' },
+      { name: 'Sky Azure', primary: '#0369a1', accent: '#38bdf8' },
+      { name: 'Stealth Slate', primary: '#334155', accent: '#64748b' }
+    ];
+
+    function normAdminHex(v, fb) {
+      var s = String(v || '').trim();
+      return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : fb;
+    }
+
+    function renderThemePresetsAndPreview() {
+      var pHex = normAdminHex(document.getElementById('ssThemeColor').value, '#d97706');
+      var aHex = normAdminHex(document.getElementById('ssThemeAccent').value, '#f59e0b');
+      var wrap = document.getElementById('ssThemePresets');
+      if (wrap) {
+        wrap.innerHTML = ADMIN_THEME_PRESETS.map(function (pr) {
+          var isOn = pr.primary === pHex && pr.accent === aHex;
+          return '<button type="button" onclick="pickThemePreset(\'' + pr.primary + '\', \'' + pr.accent + '\')" style="display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;background:' + (isOn ? '#1e293b' : '#121923') + ';border:1.5px solid ' + (isOn ? pr.accent : '#273549') + ';color:#f8fafc;font-size:10.5px;font-weight:700;cursor:pointer;text-align:left;">' +
+            '<span style="width:14px;height:14px;border-radius:999px;background:linear-gradient(135deg,' + pr.accent + ',' + pr.primary + ');flex-shrink:0;border:1px solid rgba(255,255,255,0.4);"></span>' +
+            '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(pr.name) + '</span>' +
+          '</button>';
+        }).join('');
+      }
+      var box = document.getElementById('ssThemeLivePreview');
+      var w = document.getElementById('ssPrevWallet');
+      var b = document.getElementById('ssPrevBtn');
+      var bg = document.getElementById('ssPrevBadge');
+      var grad = 'linear-gradient(135deg, ' + aHex + ', ' + pHex + ')';
+      if (box) { box.style.borderColor = aHex; }
+      if (w) { w.style.background = grad; w.style.boxShadow = '0 4px 12px -3px ' + pHex; }
+      if (b) { b.style.background = grad; }
+      if (bg) { bg.style.background = pHex + '22'; bg.style.color = pHex; bg.style.border = '1px solid ' + aHex; }
+    }
+
+    function setThemeColorInputs(pHex, aHex) {
+      var p = normAdminHex(pHex, '#d97706');
+      var a = normAdminHex(aHex, '#f59e0b');
+      document.getElementById('ssThemeColor').value = p;
+      document.getElementById('ssThemeColorPicker').value = p;
+      document.getElementById('ssThemeAccent').value = a;
+      document.getElementById('ssThemeAccentPicker').value = a;
+      renderThemePresetsAndPreview();
+    }
+
+    window.pickThemePreset = function (p, a) {
+      setThemeColorInputs(p, a);
+    };
+
+    function updateImgPreview(imgId, url) {
+      var img = document.getElementById(imgId);
+      if (!img) return;
+      if (url && String(url).trim()) {
+        img.src = String(url).trim();
+        img.style.display = 'block';
+        img.style.opacity = '1';
+      } else {
+        img.style.opacity = '0.3';
+      }
+    }
+
+    function renderAdminTitlePreview() {
+      var box = document.getElementById('ssTitlePreview');
+      if (!box) return;
+      var name = (document.getElementById('ssSiteName').value || 'Crazy_Top_Up (24)').trim();
+      var fStyle = document.getElementById('ssFontStyle').value || 'default';
+      var svgStyle = document.getElementById('ssSvgTitleStyle').value || 'none';
+      var fontMap = {
+        default: "'Montserrat', 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif",
+        esports: "'Barlow Condensed', 'Montserrat', 'Hind Siliguri', sans-serif",
+        royal: "'Cinzel', 'Montserrat', 'Hind Siliguri', serif",
+        bangla: "'Hind Siliguri', 'Montserrat', sans-serif",
+        neon: "'Orbitron', 'Montserrat', 'Hind Siliguri', sans-serif"
+      };
+      var ff = fontMap[fStyle] || fontMap.default;
+      if (svgStyle === 'none') {
+        box.innerHTML = '<span style="font-family:' + ff + ';font-size:18px;font-weight:900;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(name) + '</span>';
+        return;
+      }
+      var stops = svgStyle === 'neon_svg'
+        ? ['#e0f2fe', '#38bdf8', '#2563eb']
+        : svgStyle === 'fire_svg'
+        ? ['#fef08a', '#fb923c', '#ef4444']
+        : ['#fffbeb', '#fde047', '#d97706'];
+      var stroke = svgStyle === 'neon_svg' ? '#030712' : svgStyle === 'fire_svg' ? '#1a0608' : '#110a00';
+      var w = Math.max(150, Math.min(460, name.length * 16 + 24));
+      var fs = fStyle === 'esports' ? '26px' : fStyle === 'neon' ? '20px' : '22px';
+      box.innerHTML = '<svg viewBox="0 0 ' + w + ' 38" style="height:30px;width:auto;max-width:100%;overflow:visible;">' +
+        '<defs><linearGradient id="admTitleGrad" x1="0%" y1="0%" x2="0%" y2="100%">' +
+        '<stop offset="0%" stop-color="' + stops[0] + '"/><stop offset="52%" stop-color="' + stops[1] + '"/><stop offset="100%" stop-color="' + stops[2] + '"/>' +
+        '</linearGradient></defs>' +
+        '<text x="4" y="28" fill="url(#admTitleGrad)" stroke="' + stroke + '" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke fill" style="font-family:' + ff + ';font-size:' + fs + ';font-weight:900;">' + esc(name) + '</text></svg>';
+    }
+
+    function compressAdminImage(file, maxW, quality, isPngKeep) {
+      return new Promise(function (resolve, reject) {
+        if (!file) { reject(new Error('No file')); return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var w = img.width || maxW;
+            var h = img.height || maxW;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            var mime = (isPngKeep || file.type === 'image/png') && w <= 512 ? 'image/webp' : 'image/jpeg';
+            var dataUrl = canvas.toDataURL(mime, quality || 0.84);
+            if (!dataUrl || dataUrl.length < 20) dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            resolve(dataUrl);
+          };
+          img.onerror = function () { reject(new Error('Invalid image file')); };
+          img.src = String(reader.result || '');
+        };
+        reader.onerror = function () { reject(new Error('Could not read file')); };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadAdminImageFile(file, maxW, quality, isPngKeep) {
+      var dataUrl = await compressAdminImage(file, maxW, quality, isPngKeep);
+      var upRes = await api('/api/admin/upload-image', {
+        method: 'POST',
+        body: JSON.stringify({
+          filename: (file && file.name) ? file.name : 'image.jpg',
+          dataUrl: dataUrl
+        })
+      });
+      if (!upRes || !upRes.ok || !upRes.url) {
+        throw new Error((upRes && upRes.error) || 'Upload failed');
+      }
+      return upRes.url;
+    }
+
+    function renderHeroBannersAdmin() {
+      var el = document.getElementById('heroBannersAdminList');
+      if (!el) return;
+      if (!currentHeroBanners.length) {
+        el.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;">No hero slider images configured. Add one below.</div>';
+        return;
+      }
+      el.innerHTML = currentHeroBanners.map(function (hb, idx) {
+        return '<div style="display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:#121923;border:1px solid #1e293b;">' +
+          '<img src="' + esc(hb.imageUrl) + '" alt="Slide" onerror="this.style.opacity=\'0.25\'" style="width:64px;height:36px;border-radius:6px;object-fit:cover;border:1px solid #334155;flex-shrink:0;background:#0b1017;" />' +
+          '<div style="flex:1;min-width:0;">' +
+            '<input type="text" class="inp mono" style="padding:5px 8px;font-size:11px;margin-bottom:4px;" value="' + esc(hb.linkUrl || '') + '" placeholder="Optional click link..." onchange="updHeroBannerField(' + idx + ', \'linkUrl\', this.value)" />' +
+          '</div>' +
+          '<div style="display:flex;gap:4px;flex-shrink:0;">' +
+            '<button type="button" class="btn btn-slate" style="padding:4px 7px;font-size:10.5px;" onclick="moveHeroBanner(' + idx + ', -1)">↑</button>' +
+            '<button type="button" class="btn btn-slate" style="padding:4px 7px;font-size:10.5px;" onclick="moveHeroBanner(' + idx + ', 1)">↓</button>' +
+            '<button type="button" class="btn ' + (hb.active !== false ? 'btn-emerald' : 'btn-slate') + '" style="padding:4px 7px;font-size:10.5px;" onclick="toggleHeroBanner(' + idx + ')">' + (hb.active !== false ? 'On' : 'Off') + '</button>' +
+            '<button type="button" class="btn btn-red" style="padding:4px 7px;font-size:10.5px;" onclick="deleteHeroBanner(' + idx + ')">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    window.updHeroBannerField = function (idx, field, val) {
+      if (currentHeroBanners[idx]) currentHeroBanners[idx][field] = val;
+    };
+    window.toggleHeroBanner = function (idx) {
+      if (currentHeroBanners[idx]) {
+        currentHeroBanners[idx].active = currentHeroBanners[idx].active === false ? true : false;
+        renderHeroBannersAdmin();
+      }
+    };
+    window.moveHeroBanner = function (idx, dir) {
+      var target = idx + dir;
+      if (target < 0 || target >= currentHeroBanners.length) return;
+      var tmp = currentHeroBanners[idx];
+      currentHeroBanners[idx] = currentHeroBanners[target];
+      currentHeroBanners[target] = tmp;
+      renderHeroBannersAdmin();
+    };
+    window.deleteHeroBanner = function (idx) {
+      currentHeroBanners.splice(idx, 1);
+      renderHeroBannersAdmin();
+    };
+
+    function renderProductCardsAdmin() {
+      var el = document.getElementById('productCardsAdminList');
+      if (!el) return;
+      if (!currentProductCards.length) {
+        el.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;">No product cards loaded yet.</div>';
+        return;
+      }
+      el.innerHTML = currentProductCards.map(function (pc, idx) {
+        return '<div style="display:flex;align-items:center;gap:9px;padding:9px;border-radius:10px;background:#121923;border:1px solid #1e293b;">' +
+          '<img id="pcPrev-' + idx + '" src="' + esc(pc.imageUrl) + '" alt="' + esc(pc.title) + '" onerror="this.style.opacity=\'0.25\'" style="width:48px;height:48px;border-radius:9px;object-fit:cover;border:1px solid #334155;flex-shrink:0;background:#0b1017;" />' +
+          '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;">' +
+            '<input type="text" class="inp" style="padding:5px 8px;font-size:11.5px;font-weight:700;" value="' + esc(pc.title) + '" onchange="updProductCard(' + idx + ', \'title\', this.value)" />' +
+            '<div style="display:flex;gap:5px;">' +
+              '<input type="text" id="pcUrl-' + idx + '" class="inp mono" style="padding:5px 8px;font-size:10.5px;" value="' + esc(pc.imageUrl) + '" onchange="updProductCard(' + idx + ', \'imageUrl\', this.value); updateImgPreview(\'pcPrev-' + idx + '\', this.value);" />' +
+              '<label class="btn btn-sky" style="padding:4px 8px;font-size:10.5px;cursor:pointer;white-space:nowrap;">📷<input type="file" accept="image/*" style="display:none;" onchange="handleProductCardUpload(' + idx + ', this)" /></label>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    window.updProductCard = function (idx, field, val) {
+      if (currentProductCards[idx]) currentProductCards[idx][field] = val;
+    };
+    window.handleProductCardUpload = async function (idx, input) {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var st = document.getElementById('siteSettingsStatus');
+      if (st) { st.className = 'msg'; st.textContent = '⏳ Uploading card image...'; }
+      try {
+        var url = await uploadAdminImageFile(file, 480, 0.85, false);
+        if (currentProductCards[idx]) {
+          currentProductCards[idx].imageUrl = url;
+          var urlEl = document.getElementById('pcUrl-' + idx);
+          if (urlEl) urlEl.value = url;
+          updateImgPreview('pcPrev-' + idx, url);
+        }
+        if (st) { st.className = 'msg'; st.textContent = '✅ Card image uploaded! Click Save Site Branding to apply.'; }
+      } catch (e) {
+        if (st) { st.className = 'msg err'; st.textContent = '❌ ' + e.message; }
+      } finally {
+        input.value = '';
+      }
+    };
+
+    window.toggleBanner = function (idx) {
+      if (currentBanners[idx]) {
+        currentBanners[idx].active = currentBanners[idx].active === false ? true : false;
+        renderBannersAdmin();
+      }
+    };
+    window.deleteBanner = function (idx) {
+      currentBanners.splice(idx, 1);
+      renderBannersAdmin();
+    };
+
+    async function saveConfig() {
+      var regWeights = {}, goldWeights = {};
+      document.querySelectorAll('input[data-w-group="reg"]').forEach(function (i) { regWeights[i.getAttribute('data-w-id')] = Math.max(0, Number(i.value) || 0); });
+      document.querySelectorAll('input[data-w-group="gold"]').forEach(function (i) { goldWeights[i.getAttribute('data-w-id')] = Math.max(0, Number(i.value) || 0); });
+      var tgChVal = document.getElementById('ssTgChannel').value.trim();
+      var supTgVal = tgChVal || document.getElementById('supTelegram').value.trim();
+      var payload = {
+        regularWeights: regWeights,
+        goldenWeights: goldWeights,
+        rules: {
+          expiryHours: Math.max(1, Number(document.getElementById('ruleExpiryHours').value) || 24),
+          minOrderBdt: Math.max(0, Number(document.getElementById('ruleMinOrder').value) || 0),
+          maxDiscountBdt: Math.max(0, Number(document.getElementById('ruleMaxDiscount').value) || 0),
+          bigPercentThreshold: Math.max(1, Number(document.getElementById('ruleBigPercent').value) || 40),
+          bigFlatThreshold: Math.max(1, Number(document.getElementById('ruleBigFlat').value) || 200)
+        },
+        paymentNumbers: {
+          bkash: document.getElementById('payBkash').value.trim(),
+          nagad: document.getElementById('payNagad').value.trim(),
+          rocket: document.getElementById('payRocket').value.trim()
+        },
+        support: {
+          whatsapp: document.getElementById('supWhatsapp').value.trim(),
+          telegram: supTgVal
+        },
+        walletCashbackPercent: Math.max(0, Number(document.getElementById('walletCashback').value) || 0),
+        flashSale: {
+          active: document.getElementById('flashActive').value === '1',
+          title: document.getElementById('flashTitle').value.trim() || 'Happy Hour Flash Sale',
+          extraPercent: Math.max(0, Number(document.getElementById('flashPercent').value) || 0),
+          endsAt: Date.now() + 24 * 3600000
+        },
+        promoCodes: currentPromoCodes,
+        catalog: currentCatalog,
+        announcement: {
+          active: document.getElementById('noticeActive').value === '1',
+          tagLabel: document.getElementById('noticeTag').value.trim() || 'NOTICE',
+          text: document.getElementById('noticeText').value.trim()
+        },
+        banners: currentBanners,
+        siteSettings: {
+          siteName: document.getElementById('ssSiteName').value.trim() || 'Crazy_Top_Up (24)',
+          logoUrl: document.getElementById('ssLogoUrl').value.trim() || 'Main logo.jpg',
+          themeColor: normAdminHex(document.getElementById('ssThemeColor').value, '#d97706'),
+          themeAccent: normAdminHex(document.getElementById('ssThemeAccent').value, '#f59e0b'),
+          fontStyle: document.getElementById('ssFontStyle').value || 'default',
+          svgTitleStyle: document.getElementById('ssSvgTitleStyle').value || 'none',
+          heroBanners: currentHeroBanners,
+          popupActive: document.getElementById('ssPopupActive').value === '1',
+          popupImageUrl: document.getElementById('ssPopupImg').value.trim() || 'Notification.jpg',
+          popupText: document.getElementById('ssPopupText').value,
+          telegramChannel: tgChVal,
+          telegramGroup: document.getElementById('ssTgGroup').value.trim(),
+          youtubeChannel: document.getElementById('ssYtChannel').value.trim(),
+          helplineTitle: document.getElementById('ssHelpTitle').value.trim() || 'Telegram HelpLine',
+          helplineHours: document.getElementById('ssHelpHours').value.trim() || 'সকাল ৮টা থেকে রাত ১২টা',
+          appDownloadMode: document.getElementById('ssAppMode').value || 'auto',
+          appDownloadUrl: document.getElementById('ssAppUrl').value.trim(),
+          appStoreLabel: document.getElementById('ssAppLabel').value.trim() || 'Google Play',
+          footerNoticeTitle: document.getElementById('ssNoticeTitle').value.trim() || 'নোটিশ:',
+          footerNoticeText: document.getElementById('ssNoticeText').value.trim(),
+          footerAlertTitle: document.getElementById('ssAlertTitle').value.trim() || 'বিশেষ সতর্কতা:',
+          footerAlertText: document.getElementById('ssAlertText').value.trim(),
+          productCards: currentProductCards
+        },
+        telegramBotToken: document.getElementById('tgToken').value.trim(),
+        telegramChatId: document.getElementById('tgChatId').value.trim(),
+        smsWebhookSecret: document.getElementById('smsWebhookSecret').value.trim(),
+        uddoktapay: (function () {
+          var uObj = {
+            enabled: document.getElementById('udpEnabled').value === '1',
+            baseUrl: document.getElementById('udpBaseUrl').value.trim()
+          };
+          var kVal = document.getElementById('udpApiKey').value.trim();
+          if (kVal) uObj.apiKey = kVal;
+          return uObj;
+        })(),
+        ucbot: (function () {
+          var ucObj = {
+            enabled: document.getElementById('ucbEnabled').value === '1',
+            shellCode: document.getElementById('ucbShellCode').value === 'sgshell' ? 'sgshell' : 'shell',
+            shellUsername: document.getElementById('ucbShellUser').value.trim(),
+            packageRules: currentUcbotRules || {}
+          };
+          var tVal = document.getElementById('ucbToken').value.trim();
+          var pVal = document.getElementById('ucbShellPass').value;
+          var aVal = document.getElementById('ucbShellAuth').value.trim();
+          var dVal = document.getElementById('ucbDiscordWebhook').value.trim();
+          if (tVal) ucObj.apiToken = tVal;
+          if (pVal) ucObj.shellPassword = pVal;
+          if (aVal) ucObj.shellAutocode = aVal;
+          if (dVal) ucObj.discordWebhookUrl = dVal;
+          return ucObj;
+        })()
+      };
+      var ssSt = document.getElementById('siteSettingsStatus');
+      if (ssSt) { ssSt.className = 'msg'; ssSt.textContent = '⏳ Saving...'; }
+      await api('/api/admin/config', { method: 'POST', body: JSON.stringify(payload) });
+      var b = document.getElementById('saveBanner');
+      b.className = 'msg';
+      b.textContent = '✅ All settings saved!';
+      if (ssSt) { ssSt.className = 'msg'; ssSt.textContent = '✅ Saved live!'; }
+      setTimeout(function () { b.textContent = ''; if (ssSt) ssSt.textContent = ''; }, 3500);
+      await loadDashboard();
+    }
+
+    document.getElementById('loginBtn').onclick = async function () {
+      var pass = document.getElementById('passkeyInput').value.trim();
+      var errEl = document.getElementById('loginErr');
+      errEl.textContent = '';
+      try {
+        await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passkey: pass })
+        }).then(function (r) { if (!r.ok) throw new Error('Invalid passkey!'); return r.json(); });
+        adminKey = pass;
+        sessionStorage.setItem('crazy_admin_key', adminKey);
+        await loadDashboard();
+      } catch (e) {
+        errEl.textContent = '❌ ' + e.message;
+      }
+    };
+    document.getElementById('passkeyInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') document.getElementById('loginBtn').click();
+    });
+    document.getElementById('refreshBtn').onclick = loadDashboard;
+    document.getElementById('saveAllBtn').onclick = saveConfig;
+    document.getElementById('saveCatalogBtn').onclick = saveConfig;
+    document.getElementById('saveNoticeBannersBtn').onclick = saveConfig;
+    document.getElementById('saveSiteSettingsBtn').onclick = saveConfig;
+    document.getElementById('ssLogoUrl').addEventListener('input', function () { updateImgPreview('ssLogoPreview', this.value); });
+    document.getElementById('ssSiteName').addEventListener('input', renderAdminTitlePreview);
+    document.getElementById('ssFontStyle').addEventListener('change', renderAdminTitlePreview);
+    document.getElementById('ssSvgTitleStyle').addEventListener('change', renderAdminTitlePreview);
+    document.getElementById('ssPopupImg').addEventListener('input', function () { updateImgPreview('ssPopupPreview', this.value); });
+    document.getElementById('hbNewImg').addEventListener('input', function () { updateImgPreview('hbNewPreview', this.value); });
+    document.getElementById('ssLogoFile').addEventListener('change', async function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      var st = document.getElementById('siteSettingsStatus');
+      if (st) { st.className = 'msg'; st.textContent = '⏳ Uploading logo...'; }
+      try {
+        var u = await uploadAdminImageFile(f, 512, 0.88, true);
+        document.getElementById('ssLogoUrl').value = u;
+        updateImgPreview('ssLogoPreview', u);
+        if (st) { st.className = 'msg'; st.textContent = '✅ Logo uploaded! Click Save Site Branding to apply.'; }
+      } catch (err) {
+        if (st) { st.className = 'msg err'; st.textContent = '❌ ' + err.message; }
+      } finally { e.target.value = ''; }
+    });
+    document.getElementById('ssPopupFile').addEventListener('change', async function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      var st = document.getElementById('siteSettingsStatus');
+      if (st) { st.className = 'msg'; st.textContent = '⏳ Uploading popup image...'; }
+      try {
+        var u = await uploadAdminImageFile(f, 800, 0.85, false);
+        document.getElementById('ssPopupImg').value = u;
+        updateImgPreview('ssPopupPreview', u);
+        if (st) { st.className = 'msg'; st.textContent = '✅ Popup uploaded! Click Save Site Branding to apply.'; }
+      } catch (err) {
+        if (st) { st.className = 'msg err'; st.textContent = '❌ ' + err.message; }
+      } finally { e.target.value = ''; }
+    });
+    document.getElementById('hbNewFile').addEventListener('change', async function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      var st = document.getElementById('siteSettingsStatus');
+      if (st) { st.className = 'msg'; st.textContent = '⏳ Uploading banner image...'; }
+      try {
+        var u = await uploadAdminImageFile(f, 1100, 0.85, false);
+        currentHeroBanners.push({
+          id: 'hb-' + Date.now().toString(36),
+          imageUrl: u,
+          linkUrl: document.getElementById('hbNewLink').value.trim(),
+          alt: 'Banner ' + (currentHeroBanners.length + 1),
+          active: true
+        });
+        document.getElementById('hbNewImg').value = '';
+        document.getElementById('hbNewLink').value = '';
+        var pv = document.getElementById('hbNewPreview');
+        if (pv) pv.style.display = 'none';
+        renderHeroBannersAdmin();
+        if (st) { st.className = 'msg'; st.textContent = '✅ Banner uploaded & added! Click Save Site Branding to apply.'; }
+      } catch (err) {
+        if (st) { st.className = 'msg err'; st.textContent = '❌ ' + err.message; }
+      } finally { e.target.value = ''; }
+    });
+    document.getElementById('addHeroBannerBtn').onclick = function () {
+      var img = document.getElementById('hbNewImg').value.trim();
+      if (!img) return;
+      currentHeroBanners.push({
+        id: 'hb-' + Date.now().toString(36),
+        imageUrl: img,
+        linkUrl: document.getElementById('hbNewLink').value.trim(),
+        alt: 'Banner ' + (currentHeroBanners.length + 1),
+        active: true
+      });
+      document.getElementById('hbNewImg').value = '';
+      document.getElementById('hbNewLink').value = '';
+      var pv = document.getElementById('hbNewPreview');
+      if (pv) pv.style.display = 'none';
+      renderHeroBannersAdmin();
+    };
+    document.getElementById('addBannerBtn').onclick = function () {
+      var title = document.getElementById('bnNewTitle').value.trim();
+      if (!title) return;
+      currentBanners.push({
+        id: 'bn-' + Date.now().toString(36),
+        badge: document.getElementById('bnNewBadge').value.trim() || 'OFFER',
+        title: title,
+        subtitle: document.getElementById('bnNewSub').value.trim() || 'Limited time storefront offer',
+        ctaLabel: document.getElementById('bnNewCta').value.trim() || 'Explore',
+        actionType: document.getElementById('bnNewAction').value,
+        actionTarget: document.getElementById('bnNewTarget').value.trim() || undefined,
+        accent: document.getElementById('bnNewAccent').value,
+        active: true
+      });
+      document.getElementById('bnNewTitle').value = '';
+      document.getElementById('bnNewSub').value = '';
+      renderBannersAdmin();
+    };
+    document.getElementById('toggleNewGameBtn').onclick = function () {
+      var f = document.getElementById('newGameForm');
+      f.style.display = f.style.display === 'none' ? 'block' : 'none';
+    };
+    document.getElementById('addGameSubmitBtn').onclick = function () {
+      var gid = document.getElementById('ngId').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      var gname = document.getElementById('ngName').value.trim();
+      if (!gid || !gname) return;
+      if (currentCatalog.games.some(function (g) { return g.id === gid; })) return;
+      currentCatalog.games.push({
+        id: gid,
+        name: gname,
+        publisher: document.getElementById('ngPub').value.trim() || 'Official',
+        currencyName: document.getElementById('ngCurr').value.trim() || 'Credits',
+        uidLabel: document.getElementById('ngUidLbl').value.trim() || 'Player UID',
+        uidPlaceholder: 'Enter ID',
+        accentColor: '#38bdf8',
+        active: true
+      });
+      selectedCatalogGameId = gid;
+      document.getElementById('ngId').value = '';
+      document.getElementById('ngName').value = '';
+      document.getElementById('newGameForm').style.display = 'none';
+      renderCatalogManager();
+    };
+    document.getElementById('addPkgBtn').onclick = function () {
+      if (!selectedCatalogGameId) return;
+      var amt = document.getElementById('npAmount').value.trim();
+      var bon = document.getElementById('npBonus').value.trim();
+      var prc = Math.max(10, Number(document.getElementById('npPrice').value) || 100);
+      if (!amt) return;
+      currentCatalog.packages.push({
+        id: selectedCatalogGameId + '-' + Date.now().toString(36),
+        gameId: selectedCatalogGameId,
+        amountLabel: amt,
+        bonusLabel: bon,
+        priceBdt: prc,
+        popular: false,
+        inStock: true
+      });
+      document.getElementById('npAmount').value = '';
+      document.getElementById('npBonus').value = '';
+      renderCatalogManager();
+    };
+    document.getElementById('addPromoBtn').onclick = function () {
+      var code = document.getElementById('newPromoCode').value.trim().toUpperCase();
+      var dtype = document.getElementById('newPromoType').value;
+      var val = Math.max(1, Number(document.getElementById('newPromoVal').value) || 10);
+      var minOrd = Math.max(0, Number(document.getElementById('newPromoMin').value) || 0);
+      if (!code) return;
+      currentPromoCodes.push({
+        code: code,
+        discountType: dtype,
+        value: val,
+        minOrderBdt: minOrd,
+        maxDiscountBdt: dtype === 'percent' ? 150 : val,
+        maxUses: 100,
+        usedCount: 0,
+        active: true
+      });
+      document.getElementById('newPromoCode').value = '';
+      renderPromoList();
+      saveConfig();
+    };
+    document.getElementById('tgTestBtn').onclick = async function () {
+      var st = document.getElementById('tgStatus');
+      st.className = 'msg';
+      st.textContent = 'Saving & sending test alert...';
+      try {
+        await saveConfig();
+        await api('/api/admin/telegram/test', { method: 'POST' });
+        st.className = 'msg';
+        st.textContent = '✅ Telegram Test Alert sent!';
+      } catch (e) {
+        st.className = 'msg err';
+        st.textContent = '❌ Telegram Error: ' + e.message;
+      }
+    };
+    document.getElementById('tgWebhookBtn').onclick = async function () {
+      var st = document.getElementById('tgStatus');
+      st.className = 'msg';
+      st.textContent = '⏳ Saving & activating 1-Tap Telegram buttons...';
+      try {
+        await saveConfig();
+        var r = await api('/api/admin/telegram/register-webhook', { method: 'POST' });
+        st.className = 'msg';
+        st.textContent = '✅ 1-Tap Buttons Active! Webhook: ' + (r.webhookUrl || 'Ready');
+      } catch (e) {
+        st.className = 'msg err';
+        st.textContent = '❌ ' + e.message;
+      }
+    };
+
+    document.getElementById('copySmsUrlBtn').onclick = function () {
+      var v = document.getElementById('smsWebhookUrl').value;
+      if (navigator.clipboard) navigator.clipboard.writeText(v).catch(function () {});
+      var st = document.getElementById('smsStatus');
+      st.className = 'msg';
+      st.textContent = 'Webhook URL copied!';
+    };
+    document.getElementById('copySmsSecretBtn').onclick = function () {
+      var v = document.getElementById('smsWebhookSecret').value;
+      if (navigator.clipboard) navigator.clipboard.writeText(v).catch(function () {});
+      var st = document.getElementById('smsStatus');
+      st.className = 'msg';
+      st.textContent = 'Webhook Secret copied!';
+    };
+    document.getElementById('genSmsSecretBtn').onclick = function () {
+      var inp = document.getElementById('smsWebhookSecret');
+      if (inp.readOnly) return;
+      var bytes = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (var i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      var hex = Array.from(bytes).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      inp.value = hex;
+      var st = document.getElementById('smsStatus');
+      st.className = 'msg';
+      st.textContent = 'Generated new secret — click Save All Settings to apply.';
+    };
+    document.getElementById('smsTestBtn').onclick = async function () {
+      var st = document.getElementById('smsStatus');
+      st.className = 'msg';
+      st.textContent = 'Simulating SMS webhook...';
+      try {
+        var resp = await api('/api/admin/sms/test', {
+          method: 'POST',
+          body: JSON.stringify({
+            sender: document.getElementById('smsTestSender').value.trim(),
+            text: document.getElementById('smsTestBody').value.trim()
+          })
+        });
+        st.className = 'msg';
+        if (resp.matched && resp.matchedRefId) {
+          st.textContent = 'Matched & Auto-Approved: ' + resp.matchedRefId + ' (TrxID ' + resp.sms.trxId + ', ৳' + resp.sms.amountBdt + ')';
+        } else if (resp.duplicate) {
+          st.textContent = 'TrxID ' + resp.sms.trxId + ' already recorded earlier (Status: ' + resp.sms.status + ').';
+        } else {
+          st.textContent = 'SMS Stored: ' + resp.sms.provider + ' ৳' + resp.sms.amountBdt + ' · TrxID ' + resp.sms.trxId + ' (Ready to auto-match when user submits!).';
+        }
+        await loadDashboard();
+      } catch (e) {
+        st.className = 'msg err';
+        st.textContent = 'SMS Error: ' + e.message;
+      }
+    };
+
+    document.getElementById('udpSaveBtn').onclick = async function () {
+      var st = document.getElementById('udpTestMsg');
+      st.className = 'msg';
+      st.textContent = '⏳ Saving UddoktaPay settings...';
+      try {
+        await saveConfig();
+        st.className = 'msg';
+        st.textContent = '✅ UddoktaPay gateway settings saved!';
+      } catch (e) {
+        st.className = 'msg err';
+        st.textContent = '❌ ' + e.message;
+      }
+    };
+    document.getElementById('udpSandboxBtn').onclick = function () {
+      document.getElementById('udpBaseUrl').value = 'https://sandbox.uddoktapay.com';
+      var st = document.getElementById('udpTestMsg');
+      st.className = 'msg';
+      st.textContent = 'Sandbox URL filled. Now paste your Sandbox API Key and click Save Gateway.';
+    };
+    document.getElementById('copyUdpWebhookBtn').onclick = function () {
+      var v = document.getElementById('udpWebhookUrl').value;
+      if (navigator.clipboard) navigator.clipboard.writeText(v).catch(function () {});
+      var st = document.getElementById('udpTestMsg');
+      st.className = 'msg';
+      st.textContent = 'UddoktaPay IPN Webhook URL copied!';
+    };
+    document.getElementById('udpTestBtn').onclick = async function () {
+      var st = document.getElementById('udpTestMsg');
+      st.className = 'msg';
+      st.textContent = '⏳ Saving & testing UddoktaPay connection...';
+      try {
+        await saveConfig();
+        var r = await api('/api/admin/uddoktapay/test', { method: 'POST' });
+        st.className = 'msg';
+        st.textContent = '✅ ' + (r.message || 'UddoktaPay connected cleanly!');
+      } catch (e) {
+        st.className = 'msg err';
+        st.textContent = '❌ ' + e.message;
+      }
+    };
+    document.getElementById('ucbSaveBtn').onclick = async function () {
+      var st = document.getElementById('ucbStatusMsg');
+      st.className = 'msg';
+      st.textContent = '⏳ Saving FF Auto Order Bot settings...';
+      try {
+        await saveConfig();
+        st.className = 'msg';
+        st.textContent = '✅ FF Auto Order Bot settings & package rules saved!';
+      } catch (e) {
+        st.className = 'msg err';
+        st.textContent = '❌ ' + e.message;
+      }
+    };
+    document.getElementById('ucbRunQueueBtn').onclick = async function () {
+      var st = document.getElementById('ucbStatusMsg');
+      st.className = 'msg';
+      st.textContent = '⏳ Running 24/7 FF Auto Order Queue...';
+      try {
+        await saveConfig();
+        var r = await api('/api/admin/ucbot/run-queue', { method: 'POST' });
+        st.className = 'msg';
+        st.textContent = '✅ Queue Processed: ' + (r.attempted || 0) + ' checked · ' + (r.delivered || 0) + ' delivered · ' + (r.failed || 0) + ' failed.';
+        await loadDashboard();
+      } catch (e) {
+        st.className = 'msg err';
+        st.textContent = '❌ ' + e.message;
+      }
+    };
+    document.getElementById('ucbDiscordTestBtn').onclick = async function () {
+      var st = document.getElementById('ucbStatusMsg');
+      st.className = 'msg';
+      st.textContent = '⏳ Saving & sending Discord test alert...';
+      try {
+        await saveConfig();
+        await api('/api/admin/discord/test', { method: 'POST' });
+        st.className = 'msg';
+        st.textContent = '✅ Discord Bot Test Alert sent!';
+      } catch (e) {
+        st.className = 'msg err';
+        st.textContent = '❌ Discord Error: ' + e.message;
+      }
+    };
+    document.getElementById('ucbAutoMapBtn').onclick = function () {
+      var pkgs = (currentCatalog && Array.isArray(currentCatalog.packages)) ? currentCatalog.packages : [];
+      var games = (currentCatalog && Array.isArray(currentCatalog.games)) ? currentCatalog.games : [];
+      var mapped = 0;
+      pkgs.forEach(function (pk) {
+        if (currentUcbotRules[pk.id]) return;
+        var gm = games.find(function (g) { return g.id === pk.gameId; });
+        var gName = (gm ? gm.name : pk.gameId || '').toLowerCase();
+        var lbl = (pk.amountLabel || '').toLowerCase();
+        if (gName.indexOf('free fire') === -1 && pk.gameId.indexOf('ff') === -1 && pk.gameId !== 'free-fire') return;
+        if (lbl.indexOf('weekly lite') !== -1) {
+          currentUcbotRules[pk.id] = { mode: 'shell', shellPackage: 'LITE' };
+          mapped++;
+        } else if (lbl.indexOf('evo') !== -1 && (lbl.indexOf('3') !== -1 || lbl.indexOf('3d') !== -1)) {
+          currentUcbotRules[pk.id] = { mode: 'shell', shellPackage: '3D' };
+          mapped++;
+        } else if (lbl.indexOf('evo') !== -1 && (lbl.indexOf('7') !== -1 || lbl.indexOf('7d') !== -1)) {
+          currentUcbotRules[pk.id] = { mode: 'shell', shellPackage: '7D' };
+          mapped++;
+        } else if (lbl.indexOf('evo') !== -1 && lbl.indexOf('30') !== -1) {
+          currentUcbotRules[pk.id] = { mode: 'shell', shellPackage: '30D' };
+          mapped++;
+        } else if (lbl.indexOf('level') !== -1) {
+          var lvlM = lbl.match(/level\s*(\d+)/);
+          var code = lvlM ? ('lvl' + lvlM[1]) : 'lvl6';
+          currentUcbotRules[pk.id] = { mode: 'shell', shellPackage: code };
+          mapped++;
+        } else if (lbl.indexOf('diamond') !== -1 || lbl.indexOf('weekly') !== -1 || lbl.indexOf('monthly') !== -1) {
+          currentUcbotRules[pk.id] = { mode: 'unipin', unipinCount: 1 };
+          mapped++;
+        }
+      });
+      renderUcbotManager();
+      var st = document.getElementById('ucbStatusMsg');
+      st.className = 'msg';
+      st.textContent = mapped > 0
+        ? ('✅ Auto-mapped ' + mapped + ' Free Fire package rule(s)! Click Save Auto-Bot to apply.')
+        : 'ℹ️ All Free Fire packages already have rules configured.';
+    };
+    document.getElementById('ucbCreditsBtn').onclick = async function () {
+      var st = document.getElementById('ucbStatusMsg');
+      st.className = 'msg';
+      st.textContent = '⏳ Checking ffapi.ucbot.net credits...';
+      try {
+        await saveConfig();
+        var r = await api('/api/admin/ucbot/status', { method: 'POST' });
+        var d = r.statusData || {};
+        var cr = d.credits || {};
+        st.className = 'msg';
+        st.textContent = '✅ ' + (d.name || 'Account') + ' (' + (d.account_status || 'active') + ') · Credits Left: ' + (cr.limit_left != null ? cr.limit_left : '?') + '/' + (cr.max_limit != null ? cr.max_limit : '?') + (d.expiry_date ? (' · Expires: ' + d.expiry_date) : '');
+      } catch (e) {
+        st.className = 'msg err';
+        st.textContent = '❌ ' + e.message;
+      }
+    };
+    document.getElementById('ucbVaultAddBtn').onclick = async function () {
+      var st = document.getElementById('ucbVaultMsg');
+      var pkgId = document.getElementById('ucbVaultPkg').value;
+      var codesText = document.getElementById('ucbVaultCodes').value;
+      st.className = 'msg';
+      st.textContent = '⏳ Adding UniPin codes to vault...';
+      try {
+        var r = await api('/api/admin/ucbot/vault/add', { method: 'POST', body: JSON.stringify({ packageId: pkgId, codesText: codesText }) });
+        document.getElementById('ucbVaultCodes').value = '';
+        if (r.unipinVault) currentVault = r.unipinVault;
+        renderUcbotManager();
+        st.className = 'msg';
+        st.textContent = '✅ Added ' + (r.added || 0) + ' code(s)' + (r.skipped ? (' (' + r.skipped + ' duplicate skipped)') : '') + '!';
+      } catch (e) {
+        st.className = 'msg err';
+        st.textContent = '❌ ' + e.message;
+      }
+    };
+
+    document.getElementById('chatSendBtn').onclick = async function () {
+      var txt = document.getElementById('chatReplyInput').value.trim();
+      var err = document.getElementById('chatErr');
+      if (!activeChatOrderId || !txt) return;
+      err.textContent = '';
+      try {
+        var res = await api('/api/admin/orders/reply', {
+          method: 'POST',
+          body: JSON.stringify({ orderId: activeChatOrderId, message: txt })
+        });
+        document.getElementById('chatReplyInput').value = '';
+        if (res.order) {
+          window._ordersMap[activeChatOrderId] = res.order;
+          renderChatMessages(res.order);
+        }
+        await loadDashboard();
+      } catch (e) {
+        err.textContent = '❌ ' + e.message;
+      }
+    };
+    document.getElementById('chatReplyInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') document.getElementById('chatSendBtn').click();
+    });
+
+    document.getElementById('ssThemeColorPicker').addEventListener('input', function () {
+      document.getElementById('ssThemeColor').value = this.value;
+      renderThemePresetsAndPreview();
+    });
+    document.getElementById('ssThemeColor').addEventListener('input', function () {
+      if (/^#[0-9a-fA-F]{6}$/.test(this.value.trim())) {
+        document.getElementById('ssThemeColorPicker').value = this.value.trim();
+        renderThemePresetsAndPreview();
+      }
+    });
+    document.getElementById('ssThemeAccentPicker').addEventListener('input', function () {
+      document.getElementById('ssThemeAccent').value = this.value;
+      renderThemePresetsAndPreview();
+    });
+    document.getElementById('ssThemeAccent').addEventListener('input', function () {
+      if (/^#[0-9a-fA-F]{6}$/.test(this.value.trim())) {
+        document.getElementById('ssThemeAccentPicker').value = this.value.trim();
+        renderThemePresetsAndPreview();
+      }
+    });
+    document.getElementById('ssResetGoldBtn').addEventListener('click', function () {
+      setThemeColorInputs('#d97706', '#f59e0b');
+    });
+    renderThemePresetsAndPreview();
+
+    var zipBtn = document.getElementById('downloadZipBtn');
+    if (zipBtn) {
+      zipBtn.addEventListener('click', async function (e) {
+        e.preventDefault();
+        var origText = zipBtn.textContent;
+        zipBtn.textContent = '⏳ Preparing Zip...';
+        try {
+          var res = await fetch('/api/download-zip', { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var blob = await res.blob();
+          var blobUrl = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = 'crazy-topup-spin.zip';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 5000);
+        } catch (_err) {
+          window.location.href = '/api/download-zip';
+        } finally {
+          zipBtn.textContent = origText;
+        }
+      });
+    }
+
+    var ghModal = document.getElementById('githubPushModal');
+    var ghOpenBtn = document.getElementById('githubPushOpenBtn');
+    var ghSubmitBtn = document.getElementById('ghPushSubmitBtn');
+    var ghStatusEl = document.getElementById('ghPushStatus');
+
+    window.closeGithubPushModal = function () {
+      if (ghModal) ghModal.classList.remove('open');
+    };
+
+    if (ghOpenBtn) {
+      ghOpenBtn.addEventListener('click', function () {
+        var savedRepo = localStorage.getItem('crazy_gh_repo');
+        if (savedRepo && !document.getElementById('ghRepoInput').value.trim()) {
+          document.getElementById('ghRepoInput').value = savedRepo;
+        }
+        ghStatusEl.className = 'msg';
+        ghStatusEl.textContent = '';
+        ghModal.classList.add('open');
+      });
+    }
+
+    if (ghSubmitBtn) {
+      ghSubmitBtn.addEventListener('click', async function () {
+        var repo = document.getElementById('ghRepoInput').value.trim();
+        var branch = document.getElementById('ghBranchInput').value.trim();
+        var token = document.getElementById('ghTokenInput').value.trim();
+        if (!repo) {
+          ghStatusEl.className = 'msg err';
+          ghStatusEl.textContent = 'প্রথমে GitHub Repo-এর নাম বা লিংক দিন।';
+          return;
+        }
+        if (!token) {
+          ghStatusEl.className = 'msg err';
+          ghStatusEl.textContent = 'GitHub Personal Access Token দিন।';
+          return;
+        }
+        localStorage.setItem('crazy_gh_repo', repo);
+        ghSubmitBtn.disabled = true;
+        ghSubmitBtn.textContent = '⏳ Pushing files with folders...';
+        ghStatusEl.className = 'msg';
+        ghStatusEl.textContent = 'সব ফোল্ডারসহ GitHub-এ আপলোড হচ্ছে, কয়েক সেকেন্ড অপেক্ষা করুন...';
+        try {
+          var out = await api('/api/admin/github-push', {
+            method: 'POST',
+            body: JSON.stringify({ repo: repo, branch: branch, token: token }),
+          });
+          document.getElementById('ghTokenInput').value = '';
+          ghStatusEl.className = 'msg';
+          ghStatusEl.innerHTML = '';
+          var okText = document.createTextNode('✅ সফলভাবে ' + out.filesCount + 'টি ফাইল সব ফোল্ডারসহ Push হয়েছে! ');
+          var link = document.createElement('a');
+          link.href = out.repoUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.style.color = '#38bdf8';
+          link.style.textDecoration = 'underline';
+          link.textContent = 'GitHub দেখুন →';
+          ghStatusEl.appendChild(okText);
+          ghStatusEl.appendChild(link);
+        } catch (err) {
+          ghStatusEl.className = 'msg err';
+          ghStatusEl.textContent = '❌ ' + (err && err.message ? err.message : 'Push failed');
+        } finally {
+          ghSubmitBtn.disabled = false;
+          ghSubmitBtn.textContent = '🚀 Push Full Project Now';
+        }
+      });
+    }
+
+    var ghPullImgsBtn = document.getElementById('ghPullImgsBtn');
+    if (ghPullImgsBtn) {
+      ghPullImgsBtn.addEventListener('click', async function () {
+        var repo = document.getElementById('ghRepoInput').value.trim();
+        var branch = document.getElementById('ghBranchInput').value.trim() || 'main';
+        var token = document.getElementById('ghTokenInput').value.trim();
+        if (!repo) {
+          ghStatusEl.className = 'msg err';
+          ghStatusEl.textContent = 'প্রথমে GitHub Repo-এর নাম বা লিংক দিন।';
+          return;
+        }
+        localStorage.setItem('crazy_gh_repo', repo);
+        ghPullImgsBtn.disabled = true;
+        ghPullImgsBtn.textContent = '⏳ Importing images from GitHub...';
+        ghStatusEl.className = 'msg';
+        ghStatusEl.textContent = 'GitHub থেকে ব্যানার ও কার্ডের ছবি আনা হচ্ছে...';
+        try {
+          var out = await api('/api/admin/github-pull-images', {
+            method: 'POST',
+            body: JSON.stringify({ repo: repo, branch: branch, token: token }),
+          });
+          ghStatusEl.className = 'msg';
+          ghStatusEl.textContent = '✅ GitHub থেকে সফলভাবে ' + (out.importedCount || 0) + 'টি ছবি এখানে সেভ হয়েছে!';
+          await loadDashboard();
+        } catch (err) {
+          ghStatusEl.className = 'msg err';
+          ghStatusEl.textContent = '❌ ' + (err && err.message ? err.message : 'GitHub import failed');
+        } finally {
+          ghPullImgsBtn.disabled = false;
+          ghPullImgsBtn.textContent = '📥 Import Images from GitHub Repo Here';
+        }
+      });
+    }
+
+    if (adminKey) {
+      loadDashboard().catch(function () { sessionStorage.removeItem('crazy_admin_key'); adminKey = ''; });
+    }
+  </script>
+</body>
+</html>
